@@ -491,46 +491,37 @@
 
  <script>
    (function () {
-     // 安全に localStorage を扱うためのヘルパー
+     // プレビュー環境（iframe等）でも例外で処理が止まらないよう、メモリ上の予備領域も用意する
+     const memoryStorage = {};
+
      function safeGetItem(key, fallback) {
        try {
-         const val = window.localStorage.getItem(key);
-         return val !== null ? val : fallback;
+         if (window && window.localStorage) {
+           const val = window.localStorage.getItem(key);
+           if (val !== null && val !== undefined) {
+             return val;
+           }
+         }
        } catch (err) {
-         return fallback;
+         // ストレージアクセス制限時はメモリ領域へフォールバック
        }
+       return Object.prototype.hasOwnProperty.call(memoryStorage, key)
+         ? memoryStorage[key]
+         : fallback;
      }
 
      function safeSetItem(key, value) {
+       const strVal = String(value);
+       memoryStorage[key] = strVal;
        try {
-         window.localStorage.setItem(key, value);
+         if (window && window.localStorage) {
+           window.localStorage.setItem(key, strVal);
+         }
          return true;
        } catch (err) {
-         return false;
+         return true;
        }
      }
-
-     // 画面タブ切り替え
-     const tabButtons = document.querySelectorAll('.nav-btn');
-     const panels = document.querySelectorAll('.section-panel');
-
-     tabButtons.forEach(function (btn) {
-       btn.addEventListener('click', function () {
-         const targetTab = btn.getAttribute('data-tab');
-
-         tabButtons.forEach(function (b) {
-           b.classList.remove('active');
-         });
-         btn.classList.add('active');
-
-         panels.forEach(function (panel) {
-           panel.classList.remove('active');
-           if (panel.id === 'tab-' + targetTab) {
-             panel.classList.add('active');
-           }
-         });
-       });
-     });
 
      // 体重管理ロジック（初期68.0kg、目標65.0kg）
      const startWeight = 68.0;
@@ -543,46 +534,46 @@
      const weightValueEl = document.getElementById('weightValue');
      const goalStatusEl = document.getElementById('goalStatus');
      const progressBarEl = document.getElementById('progressBar');
-     const minusWeightBtn = document.getElementById('minusWeightBtn');
-     const plusWeightBtn = document.getElementById('plusWeightBtn');
-     const saveWeightBtn = document.getElementById('saveWeightBtn');
      const weightSavedMsg = document.getElementById('weightSavedMsg');
 
      function renderWeight() {
        const rounded = Math.round(currentWeight * 10) / 10;
        currentWeight = rounded;
-       weightValueEl.textContent = rounded.toFixed(1) + ' kg';
+       if (weightValueEl) {
+         weightValueEl.textContent = rounded.toFixed(1) + ' kg';
+       }
 
        const diff = Math.round((rounded - targetWeight) * 10) / 10;
-       if (diff <= 0) {
-         goalStatusEl.textContent = '🎉 目標65.0kgを達成しています！この調子で維持しましょう。';
-       } else {
-         goalStatusEl.textContent = '目標65.0kgまで あと ' + diff.toFixed(1) + ' kg';
+       if (goalStatusEl) {
+         if (diff <= 0) {
+           goalStatusEl.textContent = '🎉 目標65.0kgを達成しています！この調子で維持しましょう。';
+         } else {
+           goalStatusEl.textContent = '目標65.0kgまで あと ' + diff.toFixed(1) + ' kg';
+         }
        }
 
        const totalToLose = startWeight - targetWeight;
        const lostSoFar = startWeight - rounded;
        const pct = Math.max(0, Math.min(100, (lostSoFar / totalToLose) * 100));
-       progressBarEl.style.width = pct.toFixed(0) + '%';
+       if (progressBarEl) {
+         progressBarEl.style.width = pct.toFixed(0) + '%';
+       }
      }
 
-     minusWeightBtn.addEventListener('click', function () {
-       currentWeight = Math.max(30.0, currentWeight - 0.1);
+     function adjustWeight(delta) {
+       currentWeight = Math.max(30.0, Math.min(150.0, currentWeight + delta));
        renderWeight();
-     });
+     }
 
-     plusWeightBtn.addEventListener('click', function () {
-       currentWeight = Math.min(150.0, currentWeight + 0.1);
-       renderWeight();
-     });
-
-     saveWeightBtn.addEventListener('click', function () {
+     function saveWeight() {
        safeSetItem('sukoyaka_weight_v1', currentWeight.toFixed(1));
-       weightSavedMsg.style.display = 'block';
-       setTimeout(function () {
-         weightSavedMsg.style.display = 'none';
-       }, 2500);
-     });
+       if (weightSavedMsg) {
+         weightSavedMsg.style.display = 'block';
+         setTimeout(function () {
+           weightSavedMsg.style.display = 'none';
+         }, 2500);
+       }
+     }
 
      renderWeight();
 
@@ -596,7 +587,10 @@
        { id: 'diary', label: '今日のひとこと日記を書く（記憶力ケア）', done: false }
      ];
 
-     let tasks = defaultTasks.slice();
+     let tasks = defaultTasks.map(function (t) {
+       return { id: t.id, label: t.label, done: t.done };
+     });
+
      try {
        const savedTasks = JSON.parse(safeGetItem('sukoyaka_tasks_v1', 'null'));
        if (Array.isArray(savedTasks) && savedTasks.length > 0) {
@@ -612,18 +606,20 @@
          });
        }
      } catch (err) {
-       tasks = defaultTasks.slice();
+       // 保存データが壊れている場合は初期状態を使用
      }
 
      const checklistContainer = document.getElementById('checklistContainer');
 
      function renderChecklist() {
+       if (!checklistContainer) return;
        checklistContainer.innerHTML = '';
        tasks.forEach(function (task, index) {
          const itemDiv = document.createElement('div');
          itemDiv.className = 'check-item' + (task.done ? ' done' : '');
          itemDiv.setAttribute('role', 'button');
          itemDiv.setAttribute('tabindex', '0');
+         itemDiv.setAttribute('data-task-index', String(index));
 
          const markSpan = document.createElement('span');
          markSpan.className = 'check-mark';
@@ -635,23 +631,15 @@
 
          itemDiv.appendChild(markSpan);
          itemDiv.appendChild(labelSpan);
-
-         function toggleTask() {
-           tasks[index].done = !tasks[index].done;
-           safeSetItem('sukoyaka_tasks_v1', JSON.stringify(tasks));
-           renderChecklist();
-         }
-
-         itemDiv.addEventListener('click', toggleTask);
-         itemDiv.addEventListener('keydown', function (e) {
-           if (e.key === 'Enter' || e.key === ' ') {
-             e.preventDefault();
-             toggleTask();
-           }
-         });
-
          checklistContainer.appendChild(itemDiv);
        });
+     }
+
+     function toggleTaskAtIndex(index) {
+       if (index < 0 || index >= tasks.length) return;
+       tasks[index].done = !tasks[index].done;
+       safeSetItem('sukoyaka_tasks_v1', JSON.stringify(tasks));
+       renderChecklist();
      }
 
      renderChecklist();
@@ -662,8 +650,6 @@
 
      const eyeTimerDisplay = document.getElementById('eyeTimerDisplay');
      const eyeTimerGuide = document.getElementById('eyeTimerGuide');
-     const startEyeTimerBtn = document.getElementById('startEyeTimerBtn');
-     const resetEyeTimerBtn = document.getElementById('resetEyeTimerBtn');
 
      function stopEyeTimer() {
        if (eyeInterval !== null) {
@@ -672,56 +658,74 @@
        }
      }
 
-     startEyeTimerBtn.addEventListener('click', function () {
+     function startEyeTimer() {
        stopEyeTimer();
        eyeSeconds = 10;
-       eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
-       eyeTimerGuide.textContent = 'おでこを動かさず、まぶたをゆっくり開閉してみましょう！';
+       if (eyeTimerDisplay) {
+         eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
+       }
+       if (eyeTimerGuide) {
+         eyeTimerGuide.textContent = 'おでこを動かさず、まぶたをゆっくり開閉してみましょう！';
+       }
 
        eyeInterval = setInterval(function () {
          eyeSeconds -= 1;
          if (eyeSeconds > 0) {
-           eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
+           if (eyeTimerDisplay) {
+             eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
+           }
          } else {
            stopEyeTimer();
-           eyeTimerDisplay.textContent = '完了！';
-           eyeTimerGuide.textContent = 'おつかれさまでした。目を閉じて数秒休ませましょう。';
+           if (eyeTimerDisplay) {
+             eyeTimerDisplay.textContent = '完了！';
+           }
+           if (eyeTimerGuide) {
+             eyeTimerGuide.textContent = 'おつかれさまでした。目を閉じて数秒休ませましょう。';
+           }
          }
        }, 1000);
-     });
+     }
 
-     resetEyeTimerBtn.addEventListener('click', function () {
+     function resetEyeTimer() {
        stopEyeTimer();
        eyeSeconds = 10;
-       eyeTimerDisplay.textContent = '10 秒';
-       eyeTimerGuide.textContent = 'おでこに指を軽く当てて動かないようにし、まぶたの力だけで目を大きく開けたり閉じたりします。';
-     });
+       if (eyeTimerDisplay) {
+         eyeTimerDisplay.textContent = '10 秒';
+       }
+       if (eyeTimerGuide) {
+         eyeTimerGuide.textContent = 'おでこに指を軽く当てて動かないようにし、まぶたの力だけで目を大きく開けたり閉じたりします。';
+       }
+     }
 
-     // ひとこと日記（端末の localStorage に保存）
+     // ひとこと日記
      const diaryTextarea = document.getElementById('diaryTextarea');
      const diaryCount = document.getElementById('diaryCount');
      const diarySavedTime = document.getElementById('diarySavedTime');
-     const saveDiaryBtn = document.getElementById('saveDiaryBtn');
-     const clearDiaryBtn = document.getElementById('clearDiaryBtn');
      const diarySavedMsg = document.getElementById('diarySavedMsg');
 
      const savedDiaryText = safeGetItem('sukoyaka_diary_text_v1', '');
      const savedDiaryDate = safeGetItem('sukoyaka_diary_date_v1', '');
 
-     diaryTextarea.value = savedDiaryText;
-     if (savedDiaryDate) {
+     if (diaryTextarea) {
+       diaryTextarea.value = savedDiaryText;
+     }
+     if (diarySavedTime && savedDiaryDate) {
        diarySavedTime.textContent = '最終保存：' + savedDiaryDate;
      }
 
      function updateDiaryCount() {
+       if (!diaryTextarea || !diaryCount) return;
        const len = diaryTextarea.value.length;
        diaryCount.textContent = len + ' / 500 文字';
      }
 
-     diaryTextarea.addEventListener('input', updateDiaryCount);
+     if (diaryTextarea) {
+       diaryTextarea.addEventListener('input', updateDiaryCount);
+     }
      updateDiaryCount();
 
-     saveDiaryBtn.addEventListener('click', function () {
+     function saveDiary() {
+       if (!diaryTextarea) return;
        const text = diaryTextarea.value.slice(0, 500);
        diaryTextarea.value = text;
        updateDiaryCount();
@@ -740,19 +744,111 @@
 
        safeSetItem('sukoyaka_diary_text_v1', text);
        safeSetItem('sukoyaka_diary_date_v1', stamp);
-       diarySavedTime.textContent = '最終保存：' + stamp;
+       if (diarySavedTime) {
+         diarySavedTime.textContent = '最終保存：' + stamp;
+       }
 
-       diarySavedMsg.style.display = 'block';
-       setTimeout(function () {
-         diarySavedMsg.style.display = 'none';
-       }, 2500);
-     });
+       if (diarySavedMsg) {
+         diarySavedMsg.style.display = 'block';
+         setTimeout(function () {
+           diarySavedMsg.style.display = 'none';
+         }, 2500);
+       }
+     }
 
-     clearDiaryBtn.addEventListener('click', function () {
-       diaryTextarea.value = '';
+     function clearDiary() {
+       if (diaryTextarea) {
+         diaryTextarea.value = '';
+       }
        updateDiaryCount();
        safeSetItem('sukoyaka_diary_text_v1', '');
-       diarySavedTime.textContent = '書き直し中です（まだ保存されていません）';
+       if (diarySavedTime) {
+         diarySavedTime.textContent = '書き直し中です（まだ保存されていません）';
+       }
+     }
+
+     function switchTab(targetTab) {
+       if (!targetTab) return;
+       const allTabBtns = document.querySelectorAll('.nav-btn');
+       const allPanels = document.querySelectorAll('.section-panel');
+
+       allTabBtns.forEach(function (b) {
+         if (b.getAttribute('data-tab') === targetTab) {
+           b.classList.add('active');
+         } else {
+           b.classList.remove('active');
+         }
+       });
+
+       allPanels.forEach(function (panel) {
+         if (panel.id === 'tab-' + targetTab) {
+           panel.classList.add('active');
+         } else {
+           panel.classList.remove('active');
+         }
+       });
+     }
+
+     // ドキュメント全体でクリック/タップを受け取り、各ボタンや日課項目へ確実に振り分ける
+     document.addEventListener('click', function (event) {
+       const target = event.target;
+       if (!target || typeof target.closest !== 'function') return;
+
+       const tabBtn = target.closest('.nav-btn');
+       if (tabBtn) {
+         switchTab(tabBtn.getAttribute('data-tab'));
+         return;
+       }
+
+       const checkItem = target.closest('.check-item[data-task-index]');
+       if (checkItem) {
+         const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
+         toggleTaskAtIndex(idx);
+         return;
+       }
+
+       const actionBtn = target.closest('button');
+       if (!actionBtn) return;
+
+       switch (actionBtn.id) {
+         case 'minusWeightBtn':
+           adjustWeight(-0.1);
+           break;
+         case 'plusWeightBtn':
+           adjustWeight(0.1);
+           break;
+         case 'saveWeightBtn':
+           saveWeight();
+           break;
+         case 'startEyeTimerBtn':
+           startEyeTimer();
+           break;
+         case 'resetEyeTimerBtn':
+           resetEyeTimer();
+           break;
+         case 'saveDiaryBtn':
+           saveDiary();
+           break;
+         case 'clearDiaryBtn':
+           clearDiary();
+           break;
+         default:
+           break;
+       }
+     });
+
+     // キーボード操作（Enter / Space）にも対応
+     document.addEventListener('keydown', function (event) {
+       if (event.key !== 'Enter' && event.key !== ' ') return;
+       const target = event.target;
+       if (!target || typeof target.closest !== 'function') return;
+
+       const checkItem = target.closest('.check-item[data-task-index]');
+       if (checkItem) {
+         event.preventDefault();
+         const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
+         toggleTaskAtIndex(idx);
+       }
      });
    })();
  </script>
