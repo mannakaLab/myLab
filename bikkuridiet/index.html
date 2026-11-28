@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>開拓者ダイエット - 粋にサッと記録＆開拓ミッション</title>
+   <!-- Tailwind CSS -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <!-- Google Fonts: Noto Sans JP & Inter -->
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+   <!-- Font Awesome for Icons -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <script>
+       tailwind.config = {
+           theme: {
+               extend: {
+                   fontFamily: {
+                       sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+                       mono: ['"Inter"', 'monospace'],
+                   },
+                   colors: {
+                       iki: {
+                           indigo: '#6b21a8',    // ロイヤルパープル（メインの紫）
+                           slate: '#9333ea',     // 鮮やかなバイオレット
+                           vermilion: '#ec4899', // キュートなピンクパープル（アクセント）
+                           gold: '#f472b6',      // パステルピンク（バッジ・達成）
+                           paper: '#faf5ff',     // ほんのりラベンダーの背景
+                       }
+                   }
+               }
+           }
+       }
+   </script>
+   <style>
+       body {
+           background-color: #faf5ff;
+           color: #3b0764;
+           -webkit-tap-highlight-color: transparent;
+           font-size: 28px; /* ベース文字サイズを超巨大に設定 */
+       }
+       /* カスタムスクロールバー */
+       ::-webkit-scrollbar {
+           width: 6px;
+       }
+       ::-webkit-scrollbar-track {
+           background: transparent;
+       }
+       ::-webkit-scrollbar-thumb {
+           background: #d8b4fe;
+           border-radius: 9999px;
+       }
+       /* カードのポップアニメーション */
+       @keyframes popIn {
+           0% { transform: scale(0.95); opacity: 0; }
+           100% { transform: scale(1); opacity: 1; }
+       }
+       .animate-pop {
+           animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+       }
+   </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-iki-vermilion selection:text-white">
+
+   <!-- ヘッダー：かわいいパープルグラデーション -->
+   <header class="bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 text-white shadow-md sticky top-0 z-30">
+       <div class="max-w-2xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
+           <div class="flex items-center gap-3">
+               <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex items-center justify-center shadow-inner shrink-0">
+                   <i class="fa-solid fa-wand-magic-sparkles text-3xl text-pink-200"></i>
+               </div>
+               <div>
+                   <h1 class="font-black text-3xl sm:text-4xl tracking-wider leading-tight">開拓者ダイエット</h1>
+                   <p class="text-xl text-purple-100 mt-1 font-bold">続かなくて上等♡</p>
+               </div>
+           </div>
+           <!-- 開拓バッジカウンター -->
+           <div class="bg-white/20 backdrop-blur-xs border border-white/30 px-5 py-2.5 rounded-full flex items-center gap-2 shrink-0">
+               <i class="fa-solid fa-sparkles text-pink-200 text-2xl"></i>
+               <span class="text-xl font-bold text-purple-100">開拓</span>
+               <span id="pioneerCount" class="font-mono font-black text-3xl text-pink-200">0</span>
+           </div>
+       </div>
+   </header>
+
+   <!-- メインコンテンツ -->
+   <main class="flex-grow max-w-2xl w-full mx-auto px-4 py-6 space-y-10">
+
+       <!-- 粋な一言バナー（短気・飽き性を肯定するメッセージ） -->
+       <div class="bg-white border-l-8 border-iki-vermilion rounded-3xl p-6 shadow-sm shadow-purple-200/50 flex items-center justify-between gap-4">
+           <p id="ikiQuote" class="text-2xl sm:text-3xl font-black text-purple-950 leading-relaxed">
+               「毎日やろうとするな。今日という新しい1日を攻略しろ。」
+           </p>
+           <button onclick="changeQuote()" class="text-purple-600 hover:text-iki-vermilion bg-purple-100 p-5 rounded-2xl transition-colors shrink-0" title="別の言葉を見る">
+               <i class="fa-solid fa-rotate text-3xl"></i>
+           </button>
+       </div>
+
+       <!-- セクション1：服のままOK！3秒ざっくり体重記録 -->
+       <section class="bg-white rounded-3xl p-6 shadow-sm shadow-purple-200/60 border-2 border-purple-100">
+           <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+               <h2 class="font-black text-3xl flex items-center gap-3 text-purple-950">
+                   <span class="w-14 h-14 rounded-2xl bg-purple-100 text-iki-indigo flex items-center justify-center text-2xl shrink-0">
+                       <i class="fa-solid fa-shirt"></i>
+                   </span>
+                   服のまま3秒体重ログ
+               </h2>
+               <span class="text-xl font-black bg-pink-100 text-pink-700 px-4 py-2 rounded-full">
+                   脱がなくてOK♡
+               </span>
+           </div>
+
+           <!-- 服装補正プリセットボタン（ワンタップで服の重さを自動差し引き） -->
+           <div class="mb-6">
+               <label class="block text-2xl font-black text-purple-900 mb-3">今の服装（自動で引きます）</label>
+               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="outfitSelector">
+                   <button type="button" data-offset="0" onclick="selectOutfit(this, 0)" class="outfit-btn py-4 px-4 rounded-2xl border-2 border-purple-200 text-2xl font-black text-purple-800 flex sm:flex-col items-center justify-between sm:justify-center gap-2 transition-all">
+                       <span>裸・下着</span>
+                       <span class="font-mono text-xl text-purple-500">-0.0kg</span>
+                   </button>
+                   <button type="button" data-offset="0.6" onclick="selectOutfit(this, 0.6)" class="outfit-btn active py-4 px-4 rounded-2xl border-2 border-iki-indigo bg-purple-50 text-2xl font-black text-iki-indigo flex sm:flex-col items-center justify-between sm:justify-center gap-2 transition-all">
+                       <span>パジャマ</span>
+                       <span class="font-mono text-xl text-iki-vermilion">-0.6kg</span>
+                   </button>
+                   <button type="button" data-offset="1.2" onclick="selectOutfit(this, 1.2)" class="outfit-btn py-4 px-4 rounded-2xl border-2 border-purple-200 text-2xl font-black text-purple-800 flex sm:flex-col items-center justify-between sm:justify-center gap-2 transition-all">
+                       <span>冬服・厚着</span>
+                       <span class="font-mono text-xl text-purple-500">-1.2kg</span>
+                   </button>
+               </div>
+           </div>
+
+           <!-- 数値入力とワンタップ記録 -->
+           <div class="flex flex-col gap-4">
+               <div class="relative w-full">
+                   <input type="number" id="weightInput" step="0.1" min="20" max="300" placeholder="65.4"
+                       class="w-full h-24 pl-6 pr-20 bg-purple-50/80 border-2 border-purple-300 rounded-2xl font-mono font-black text-5xl text-purple-950 focus:outline-none focus:border-iki-vermilion transition-colors">
+                   <span class="absolute right-6 top-1/2 -translate-y-1/2 font-mono font-black text-3xl text-purple-600">kg</span>
+               </div>
+               <button onclick="recordWeight()"
+                   class="w-full h-24 px-8 bg-gradient-to-r from-purple-600 to-fuchsia-500 hover:from-purple-700 hover:to-fuchsia-600 active:scale-95 text-white font-black text-3xl rounded-2xl shadow-md shadow-purple-300/60 transition-all flex items-center justify-center gap-3">
+                   <span>サッと記録</span>
+                   <i class="fa-solid fa-heart text-pink-200 text-3xl"></i>
+               </button>
+           </div>
+
+           <!-- 実質体重のリアルタイムプレビュー -->
+           <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between text-2xl px-1 gap-1">
+               <span class="font-black text-purple-800">補正後の実質体重：</span>
+               <span id="netWeightPreview" class="font-mono font-black text-2xl sm:text-3xl text-iki-vermilion">--.- kg</span>
+           </div>
+
+           <!-- ミニ推移グラフ（Canvasで描画・飽きない視覚フィードバック） -->
+           <div class="mt-7 pt-6 border-t-2 border-purple-100">
+               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                   <span class="text-xl font-black text-purple-800">直近のざっくり推移</span>
+                   <button onclick="clearHistoryPrompt()" class="text-xl font-black text-purple-600 hover:text-iki-vermilion underline py-2 px-3">履歴リセット</button>
+               </div>
+               <div class="w-full h-56 bg-purple-50/60 rounded-2xl p-2 relative overflow-hidden border-2 border-purple-100">
+                   <canvas id="weightChart" class="w-full h-full block"></canvas>
+                   <div id="emptyChartMsg" class="absolute inset-0 flex items-center justify-center text-2xl font-black text-purple-500 text-center px-4 leading-snug">
+                       まだ記録がありません<br>（週1回でもOK！）
+                   </div>
+               </div>
+           </div>
+       </section>
+
+       <!-- セクション2：日替わり・新開拓ミッション（飽きないガチャ形式） -->
+       <section class="bg-gradient-to-br from-purple-700 via-purple-600 to-pink-600 text-white rounded-3xl p-6 shadow-lg shadow-purple-300/60 relative overflow-hidden">
+           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+               <h2 class="font-black text-3xl flex items-center gap-3">
+                   <span class="w-14 h-14 rounded-2xl bg-white/20 text-pink-200 flex items-center justify-center text-2xl shrink-0">
+                       <i class="fa-solid fa-compass"></i>
+                   </span>
+                   今日の新開拓ミッション
+               </h2>
+               <span id="missionTime" class="text-xl font-black bg-white/20 px-4 py-2 rounded-full">
+                   <i class="fa-regular fa-clock mr-1"></i>所要 1分
+               </span>
+           </div>
+
+           <div id="missionCard" class="bg-white text-purple-950 rounded-2xl p-6 mb-6 shadow-inner animate-pop">
+               <span id="missionCategory" class="inline-block text-xl font-black bg-purple-100 text-purple-800 px-4 py-1.5 rounded-full mb-4">
+                   未知の味覚開拓
+               </span>
+               <h3 id="missionTitle" class="font-black text-2xl sm:text-3xl leading-snug mb-4">
+                   ミッション読み込み中...
+               </h3>
+               <p id="missionDesc" class="text-2xl text-purple-900 leading-relaxed font-bold">
+                   説明文
+               </p>
+           </div>
+
+           <div class="grid grid-cols-1 gap-4">
+               <button onclick="rollNewMission()"
+                   class="py-5 px-6 rounded-2xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-2xl sm:text-3xl transition-all flex items-center justify-center gap-3 border-2 border-white/40">
+                   <i class="fa-solid fa-shuffle"></i>
+                   <span>飽きた！次！</span>
+               </button>
+               <button onclick="completeMission()"
+                   class="py-5 px-6 rounded-2xl bg-white text-purple-900 hover:bg-pink-50 active:scale-95 font-black text-2xl sm:text-3xl shadow-md transition-all flex items-center justify-center gap-3">
+                   <i class="fa-solid fa-wand-magic-sparkles text-iki-vermilion"></i>
+                   <span>開拓完了！</span>
+               </button>
+           </div>
+       </section>
+
+       <!-- セクション2.5：脳シャキ＆粋な食事開拓（タンパク質・鉄分・団子対策） -->
+       <section class="bg-white rounded-3xl p-6 shadow-sm shadow-purple-200/60 border-2 border-purple-100">
+           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+               <h2 class="font-black text-3xl flex items-center gap-3 text-purple-950">
+                   <span class="w-14 h-14 rounded-2xl bg-pink-100 text-iki-vermilion flex items-center justify-center text-2xl shrink-0">
+                       <i class="fa-solid fa-brain"></i>
+                   </span>
+                   脳シャキ！食事の一手
+               </h2>
+               <span class="text-xl font-black bg-purple-100 text-purple-800 px-4 py-2 rounded-full">
+                   ボケ防止・鉄＆たんぱく
+               </span>
+           </div>
+           <p class="text-2xl text-purple-900 font-bold mb-5 leading-relaxed">
+               今の気分をタップして、脳と体に効く「ちょい足し」を開拓♡
+           </p>
+
+           <!-- 3つのシチュエーションボタン -->
+           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+               <button type="button" onclick="showFoodTip('dango')" id="tipBtn-dango"
+                   class="food-tip-btn active py-4 px-4 rounded-2xl border-2 border-iki-vermilion bg-pink-50 text-2xl font-black text-iki-vermilion flex sm:flex-col items-center justify-center gap-3 transition-all leading-tight">
+                   <i class="fa-solid fa-candy-cane text-3xl"></i>
+                   <span>団子対策</span>
+               </button>
+               <button type="button" onclick="showFoodTip('iron')" id="tipBtn-iron"
+                   class="food-tip-btn py-4 px-4 rounded-2xl border-2 border-purple-200 text-2xl font-black text-purple-800 flex sm:flex-col items-center justify-center gap-3 transition-all leading-tight">
+                   <i class="fa-solid fa-bolt text-3xl"></i>
+                   <span>鉄分補給</span>
+               </button>
+               <button type="button" onclick="showFoodTip('protein')" id="tipBtn-protein"
+                   class="food-tip-btn py-4 px-4 rounded-2xl border-2 border-purple-200 text-2xl font-black text-purple-800 flex sm:flex-col items-center justify-center gap-3 transition-all leading-tight">
+                   <i class="fa-solid fa-egg text-3xl"></i>
+                   <span>たんぱく</span>
+               </button>
+           </div>
+
+           <!-- アドバイス表示ボックス -->
+           <div id="foodTipBox" class="bg-purple-50/90 border-2 border-purple-200 rounded-2xl p-6 animate-pop">
+               <div class="mb-4">
+                   <span id="foodTipTitle" class="font-black text-2xl sm:text-3xl text-purple-950 leading-snug block">🍡 みたらし団子は「1本だけ＋お茶＆チーズ」で粋に〆る！</span>
+               </div>
+               <p id="foodTipDesc" class="text-2xl text-purple-950 leading-relaxed mb-5">
+                   団子は糖質の塊で血糖値が急上昇しやすいけれど、我慢は逆効果！食べるなら<strong>「濃い緑茶」と「ベビーチーズ1個（または豆乳）」</strong>を一緒に摂ると、タンパク質が血糖値の急上昇を抑えてボケ防止にも◎。
+               </p>
+               <div class="flex flex-col gap-4 pt-4 border-t-2 border-purple-200/70">
+                   <span id="foodTipBadge" class="text-xl font-black text-iki-vermilion">
+                       <i class="fa-solid fa-sparkles mr-1"></i>脳と血管を守る食べ合わせ
+                   </span>
+                   <button onclick="nextFoodTip()" class="w-full text-2xl font-black text-purple-900 hover:text-iki-vermilion flex items-center justify-center gap-3 bg-white px-6 py-4 rounded-2xl shadow-xs border-2 border-purple-300">
+                       <i class="fa-solid fa-rotate"></i> 別のアイデアを見る
+                   </button>
+               </div>
+           </div>
+       </section>
+
+       <!-- セクション3：これまで開拓した足跡（コレクション） -->
+       <section class="bg-white rounded-3xl p-6 shadow-sm shadow-purple-200/60 border-2 border-purple-100">
+           <div class="flex items-center justify-between mb-5">
+               <h2 class="font-black text-2xl sm:text-3xl text-purple-950 flex items-center gap-3">
+                   <i class="fa-solid fa-heart text-iki-vermilion text-2xl"></i>
+                   最近の開拓リスト
+               </h2>
+               <span id="logCountBadge" class="text-2xl font-mono font-black text-purple-700">0件</span>
+           </div>
+           <ul id="historyList" class="space-y-4 max-h-96 overflow-y-auto pr-1 text-2xl">
+               <li class="text-purple-600 font-bold text-center py-5 leading-relaxed">まだ開拓の足跡はありません。<br>上のミッションを1つ潰してみよう！</li>
+           </ul>
+       </section>
+
+   </main>
+
+   <!-- フッター -->
+   <footer class="text-center py-8 px-4 text-xl font-bold text-purple-600 leading-relaxed">
+       三日坊主は「3つ新しいことを試した」という可愛い勲章♡
+   </footer>
+
+   <!-- カスタムトースト通知（alert不使用） -->
+   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3 w-[94%] max-w-lg">
+       <div class="bg-purple-950 text-white px-6 py-5 rounded-2xl shadow-xl border-2 border-purple-400 flex items-center justify-center gap-3 text-2xl font-black text-center">
+           <i id="toastIcon" class="fa-solid fa-circle-check text-pink-300 text-3xl shrink-0"></i>
+           <span id="toastMsg">通知メッセージ</span>
+       </div>
+   </div>
+
+   <!-- リセット確認モーダル（confirm不使用） -->
+   <div id="resetModal" class="fixed inset-0 bg-purple-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+       <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-purple-200 animate-pop">
+           <h3 class="font-black text-3xl text-purple-950 mb-4 leading-snug">過去をキレイに流しますか？</h3>
+           <p class="text-2xl text-purple-900 leading-relaxed mb-6">
+               これまでの体重データと開拓履歴をすべてリセットして、真っ白な状態から再スタートします。
+           </p>
+           <div class="grid grid-cols-1 gap-3">
+               <button onclick="executeReset()" class="py-5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-90 text-white font-black text-2xl">
+                   全部リセット！
+               </button>
+               <button onclick="closeResetModal()" class="py-5 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-black text-2xl">
+                   やめておく
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <script>
+       /**
+        * 状態管理（LocalStorageに自動保存）
+        */
+       const STORAGE_KEY = 'pioneer_diet_data_v1';
+
+       let appState = {
+           selectedOffset: 0.6, // デフォルトはパジャマ・部屋着(-0.6kg)
+           weights: [],         // { date: '11/29', raw: 66.0, net: 65.4, outfit: 'パジャマ' }
+           completedMissions: [], // { date: '11/29', title: '...' }
+           currentMissionIndex: 0
+       };
+
+       // 粋で短気・開拓者気質を肯定する名言リスト
+       const ikiQuotes = [
+           "「毎日やろうとするな。今日という新しい1日を攻略しろ。」",
+           "「三日坊主が10回続けば、それはもう30日分の開拓だ。」",
+           "「寒い日に服を脱ぐな。パジャマのままで体重計に乗るのが粋。」",
+           "「飽きたら次へ行け。ダイエットは修行じゃなく探検だ。」",
+           "「1分だけ動けば勝ち。長々やるのは野暮ってものよ。」",
+           "「昨日サボった？関係ない。今この瞬間の1アクションがすべて。」"
+       ];
+
+       // 飽き性・開拓者向けの「二度と同じことをやらない」単発ミッション集
+       const pioneerMissions = [
+           {
+               category: "未知の味覚開拓",
+               time: "食事の最初",
+               title: "コンビニやスーパーで「今まで買ったことがない海藻・きのこ惣菜」を1つだけ買って最初に食べる",
+               desc: "ベジファーストの開拓版。知らない味を試す好奇心で血糖値の上昇をブロック！"
+           },
+           {
+               category: "1分瞬発アクション",
+               time: "所要 45秒",
+               title: "歯磨きしながら「つま先立ち（かかと上げ下げ）」を限界まで高速でやる",
+               desc: "わざわざ運動着に着替えない。ふくらはぎのポンプを一気に刺激して即終了。"
+           },
+           {
+               category: "粋な引き算",
+               time: "所要 0秒",
+               title: "今日の飲み物を1杯だけ「無糖の炭酸水か熱いお茶」に置き換える",
+               desc: "我慢ではなく「今日はこれで行く」とスパッと決める潔さがポイント。"
+           },
+           {
+               category: "新ルート開拓",
+               time: "移動中",
+               title: "帰り道や買い物で「いつもと1本違う路地・違う階のトイレ」を使う",
+               desc: "新しい景色を見ながら早歩きするだけで、脳も体も勝手に活性化する。"
+           },
+           {
+               category: "姿勢ハック",
+               time: "所要 30秒",
+               title: "壁にかかと・お尻・肩甲骨・後頭部をピタッとつけて30秒だけ深呼吸",
+               desc: "たった30秒でもインナーマッスルには結構効く。終わったらすぐ崩してOK！"
+           },
+           {
+               category: "深夜の誘惑撃退",
+               time: "夜",
+               title: "小腹が空いたら「白湯か温かいスープ」を飲んで、即歯を磨いて寝る",
+               desc: "ダラダラ悩む時間が一番もったいない。歯磨きで強制終了するのが粋。"
+           },
+           {
+               category: "利き手チェンジ",
+               time: "食事中",
+               title: "今日の1食だけ「逆の手（非利き手）」でスプーンやフォークを使ってみる",
+               desc: "脳の新しい回路を開拓しつつ、自然と早食いが防げて満腹中枢が働く！"
+           },
+           {
+               category: "全力スクワット",
+               time: "所要 30秒",
+               title: "CMの間や動画の読み込み中に「超スローなスクワット」を5回だけやる",
+               desc: "50回やろうとすると嫌になる。5回だけ全力で深くしゃがんで即完了。"
+           },
+           {
+               category: "調味料開拓",
+               time: "食事中",
+               title: "マヨネーズやドレッシングの代わりに「お酢・レモン・スパイス系」を初体験する",
+               desc: "新しいスパイスや酸味を開拓すると、塩分・脂質が勝手にカットされる。"
+           },
+           {
+               category: "温活・即効",
+               time: "お風呂",
+               title: "湯船に浸かりながら「お腹をへこませたまま10秒キープ」を3セット",
+               desc: "寒い部屋で運動する必要なし。一番暖かい場所でサッと体幹を刺激。"
+           },
+           {
+               category: "脳シャキ鉄分開拓",
+               time: "食事・間食",
+               title: "いつものご飯や冷奴に「しらす」を山盛り乗せて一気に食べる",
+               desc: "調理ゼロ！しらすは丸ごと食べられるからカルシウムも脳の栄養も満点。青魚が苦手でも美味しくボケ防止！"
+           },
+           {
+               category: "団子・甘味ハック",
+               time: "おやつ時",
+               title: "みたらし団子を食べる前に「無調整豆乳かゆで卵」を先に胃に入れる",
+               desc: "タンパク質で胃にバリアを張ってから団子を味わうのが、太らず脳も喜ぶ粋な食べ方！"
+           }
+       ];
+
+       // 食事アドバイスデータ（団子対策・鉄分・タンパク質・ボケ防止・好み反映済み）
+       const foodTipsData = {
+           dango: [
+               {
+                   title: "🍡 みたらし団子は「1本だけ＋緑茶＆チーズ」で粋に〆る！",
+                   desc: "団子の甘じょっぱいタレは最高ですが、糖質オンリーだと血糖値が乱高下して眠気や脳の疲れに直結。食べるなら<strong>「濃い緑茶」と「ベビーチーズ1個（または無塩ナッツ）」</strong>をセットにすると、タンパク質と脂質が吸収を緩やかにしてくれます！",
+                   badge: "血糖値スパイク＆脳疲労ブロック"
+               },
+               {
+                   title: "🍡 団子をつまみ食いしたら「その日のお米を一口減らす」だけ",
+                   desc: "食べちゃった後にクヨクヨするのは野暮！団子1本＝ご飯軽く半膳分と割り切って、次の食事でご飯を少し減らし、その分<strong>鮭・銀ダラ・鶏肉・豚肉</strong>を多めに食べれば帳消し＆脳の栄養もバッチリ。",
+                   badge: "引き算の粋な帳尻合わせ"
+               },
+               {
+                   title: "🍡 「和菓子欲」が湧いたら「きなこ＋ヨーグルト」を新開拓！",
+                   desc: "みたらし団子が恋しくなったら、無糖ヨーグルトに<strong>「きなこ＋黒蜜（またははちみつ少々）」</strong>をかけてみて！和スイーツ感がありつつ、不足しがちなタンパク質と鉄分（きなこ）が同時に摂れる最強の脳活おやつです。",
+                   badge: "タンパク質＆鉄分が摂れる代替スイーツ"
+               }
+           ],
+           iron: [
+               {
+                   title: "⚡ 鉄分は「豚ヒレ・豚もも・鶏レバー・ツナ缶」で美味しく開拓！",
+                   desc: "青魚が苦手でも大丈夫！お肉なら<strong>「豚肉の赤身（ヒレやもも）」</strong>に吸収率の高いヘム鉄がたっぷり。さらに<strong>「ツナフレーク缶」</strong>や<strong>「焼き鳥のレバー（タレでもOK）」</strong>なら調理いらずで脳に酸素を送り込めます！",
+                   badge: "お肉＆ツナで脳に酸素をチャージ"
+               },
+               {
+                   title: "⚡ 朝や昼の「納豆・小松菜・高野豆腐」にレモンかお酢を数滴！",
+                   desc: "植物性の鉄分（納豆・ほうれん草・ひじき・きなこ等）は、ビタミンCやお酢と一緒に摂ると吸収率がグンと跳ね上がります。納豆に<strong>お酢を少し垂らす</strong>と、さっぱり美味しくなって脳もシャキッとしますよ！",
+                   badge: "吸収率アップの裏ワザ"
+               },
+               {
+                   title: "⚡ コーヒー・緑茶は「食後30分あける」と鉄分が逃げない！",
+                   desc: "お茶やコーヒーのタンニンは鉄分の吸収を邪魔しがち。お肉や鉄分多めの食事をした直後は<strong>お水か白湯、麦茶</strong>にして、大好きな緑茶やコーヒーはおやつの時間（団子タイムなど）に楽しむのが粋な使い分けです。",
+                   badge: "鉄分を無駄にしないタイミング術"
+               }
+           ],
+           protein: [
+               {
+                   title: "🐟 大好きな「鮭・しらす・銀ダラ」は最強の脳活メニュー！",
+                   desc: "青魚を食べなくても、<strong>鮭（サーモン）や銀ダラ、しらす</strong>には脳の神経細胞を守る良質な脂（DHA・EPA）とタンパク質がたっぷり！特に鮭の赤い色素（アスタキサンチン）は脳の老化防止にバツグンです。",
+                   badge: "好きな魚だけでボケ防止＆若返り"
+               },
+               {
+                   title: "🍗 鶏肉・豚肉・ツナフレークで「毎食手のひら1枚分」をキープ！",
+                   desc: "脳をシャキッと保ち筋肉を落とさないためには、毎食タンパク質が必須。<strong>「朝はしらすトーストや卵」「昼はツナサラダや豚しゃぶ」「夜は銀ダラの煮付けや鶏の照り焼き」</strong>のように好きな食材だけでローテーションすれば飽きません！",
+                   badge: "好きなものだけで代謝＆脳力キープ"
+               },
+               {
+                   title: "🥚 サッとつまむなら「ツナ缶・ゆで卵・ちくわ・無調整豆乳」",
+                   desc: "調理が面倒な日は、<strong>ツナフレークにポン酢をかけるだけ</strong>の一品や、ゆで卵・チーズちくわ・豆乳で即タンパク質補給！短気さんでも冷蔵庫を開けて3秒で完了します。",
+                   badge: "冷蔵庫から3秒のタンパク質補給"
+               }
+           ]
+       };
+
+       let currentFoodCategory = 'dango';
+       let currentFoodTipIndex = 0;
+
+       /**
+        * 食事アドバイス切り替え
+        */
+       function showFoodTip(category) {
+           currentFoodCategory = category;
+           currentFoodTipIndex = 0;
+
+           // ボタンのアクティブ表示切り替え
+           document.querySelectorAll('.food-tip-btn').forEach(btn => {
+               btn.classList.remove('border-iki-vermilion', 'bg-pink-50', 'text-iki-vermilion');
+               btn.classList.add('border-purple-100', 'text-purple-700');
+           });
+           const activeBtn = document.getElementById(`tipBtn-${category}`);
+           if (activeBtn) {
+               activeBtn.classList.add('border-iki-vermilion', 'bg-pink-50', 'text-iki-vermilion');
+               activeBtn.classList.remove('border-purple-100', 'text-purple-700');
+           }
+
+           renderFoodTipContent();
+       }
+
+       function nextFoodTip() {
+           const list = foodTipsData[currentFoodCategory];
+           currentFoodTipIndex = (currentFoodTipIndex + 1) % list.length;
+           renderFoodTipContent();
+       }
+
+       function renderFoodTipContent() {
+           const tip = foodTipsData[currentFoodCategory][currentFoodTipIndex];
+           const box = document.getElementById('foodTipBox');
+           box.classList.remove('animate-pop');
+           void box.offsetWidth;
+           box.classList.add('animate-pop');
+
+           document.getElementById('foodTipTitle').textContent = tip.title;
+           document.getElementById('foodTipDesc').innerHTML = tip.desc;
+           document.getElementById('foodTipBadge').innerHTML = `<i class="fa-solid fa-sparkles mr-1"></i>${tip.badge}`;
+       }
+
+       /**
+        * 初期化処理
+        */
+       window.onload = function () {
+           loadState();
+           updateOutfitUI();
+           updateNetWeightPreview();
+           renderChart();
+           renderHistory();
+           rollNewMission(true);
+           renderFoodTipContent();
+
+           // 入力欄のリアルタイム計算
+           const weightInput = document.getElementById('weightInput');
+           weightInput.addEventListener('input', updateNetWeightPreview);
+           weightInput.addEventListener('keypress', function (e) {
+               if (e.key === 'Enter') recordWeight();
+           });
+
+           // ウィンドウリサイズ時のCanvas再描画
+           window.addEventListener('resize', renderChart);
+       };
+
+       /**
+        * LocalStorageからデータ読み込み
+        */
+       function loadState() {
+           try {
+               const saved = localStorage.getItem(STORAGE_KEY);
+               if (saved) {
+                   const parsed = JSON.parse(saved);
+                   appState = { ...appState, ...parsed };
+               }
+           } catch (e) {
+               console.error("データ読み込みエラー:", e);
+           }
+           document.getElementById('pioneerCount').textContent = appState.completedMissions.length;
+       }
+
+       /**
+        * LocalStorageへデータ保存
+        */
+       function saveState() {
+           try {
+               localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+           } catch (e) {
+               console.error("データ保存エラー:", e);
+           }
+       }
+
+       /**
+        * 粋な名言を切り替え
+        */
+       function changeQuote() {
+           const quoteEl = document.getElementById('ikiQuote');
+           let nextQuote = ikiQuotes[Math.floor(Math.random() * ikiQuotes.length)];
+           while (nextQuote === quoteEl.textContent.trim() && ikiQuotes.length > 1) {
+               nextQuote = ikiQuotes[Math.floor(Math.random() * ikiQuotes.length)];
+           }
+           quoteEl.textContent = nextQuote;
+       }
+
+       /**
+        * 服装プリセット選択
+        */
+       function selectOutfit(btn, offset) {
+           appState.selectedOffset = offset;
+           saveState();
+           updateOutfitUI();
+           updateNetWeightPreview();
+       }
+
+       function updateOutfitUI() {
+           const buttons = document.querySelectorAll('.outfit-btn');
+           buttons.forEach(btn => {
+               const btnOffset = parseFloat(btn.getAttribute('data-offset'));
+               if (btnOffset === appState.selectedOffset) {
+                   btn.classList.add('border-iki-indigo', 'bg-purple-50', 'text-iki-indigo');
+                   btn.classList.remove('border-purple-100', 'text-purple-700');
+                   btn.querySelector('span:last-child').classList.add('text-iki-vermilion');
+                   btn.querySelector('span:last-child').classList.remove('text-purple-400');
+               } else {
+                   btn.classList.remove('border-iki-indigo', 'bg-purple-50', 'text-iki-indigo');
+                   btn.classList.add('border-purple-100', 'text-purple-700');
+                   btn.querySelector('span:last-child').classList.remove('text-iki-vermilion');
+                   btn.querySelector('span:last-child').classList.add('text-purple-400');
+               }
+           });
+       }
+
+       /**
+        * 補正後の実質体重をリアルタイム表示
+        */
+       function updateNetWeightPreview() {
+           const rawVal = parseFloat(document.getElementById('weightInput').value);
+           const previewEl = document.getElementById('netWeightPreview');
+           if (!isNaN(rawVal) && rawVal > 20 && rawVal < 300) {
+               const net = Math.max(10, rawVal - appState.selectedOffset).toFixed(1);
+               previewEl.textContent = `${net} kg（表示 ${rawVal.toFixed(1)}kg - ${appState.selectedOffset.toFixed(1)}kg）`;
+           } else {
+               previewEl.textContent = `--.- kg`;
+           }
+       }
+
+       /**
+        * 体重をサッと記録
+        */
+       function recordWeight() {
+           const inputEl = document.getElementById('weightInput');
+           const rawVal = parseFloat(inputEl.value);
+
+           if (isNaN(rawVal) || rawVal < 20 || rawVal > 300) {
+               showToast("体重の数字をサッと入れてください！", "fa-circle-exclamation");
+               inputEl.focus();
+               return;
+           }
+
+           const netVal = parseFloat(Math.max(10, rawVal - appState.selectedOffset).toFixed(1));
+           const now = new Date();
+           const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+
+           // 同じ日の記録があれば上書き、なければ追加
+           const existingIdx = appState.weights.findIndex(w => w.date === dateStr);
+           const entry = {
+               date: dateStr,
+               raw: rawVal,
+               net: netVal,
+               offset: appState.selectedOffset
+           };
+
+           if (existingIdx >= 0) {
+               appState.weights[existingIdx] = entry;
+           } else {
+               appState.weights.push(entry);
+               // 直近14回分だけ保持（スッキリさせるため）
+               if (appState.weights.length > 14) {
+                   appState.weights.shift();
+               }
+           }
+
+           saveState();
+           renderChart();
+           inputEl.value = '';
+           updateNetWeightPreview();
+           showToast(`実質 ${netVal}kg でサッと記録完了！`, "fa-bolt");
+       }
+
+       /**
+        * Canvasによるミニ推移グラフ描画（レスポンシブ対応）
+        */
+       function renderChart() {
+           const canvas = document.getElementById('weightChart');
+           const emptyMsg = document.getElementById('emptyChartMsg');
+           const ctx = canvas.getContext('2d');
+
+           // コンテナサイズに合わせて高解像度対応
+           const rect = canvas.parentElement.getBoundingClientRect();
+           const dpr = window.devicePixelRatio || 1;
+           canvas.width = rect.width * dpr;
+           canvas.height = rect.height * dpr;
+           ctx.scale(dpr, dpr);
+
+           const width = rect.width;
+           const height = rect.height;
+           ctx.clearRect(0, 0, width, height);
+
+           const data = appState.weights;
+           if (!data || data.length === 0) {
+               emptyMsg.classList.remove('hidden');
+               return;
+           }
+           emptyMsg.classList.add('hidden');
+
+           const values = data.map(d => d.net);
+           const minVal = Math.min(...values) - 0.8;
+           const maxVal = Math.max(...values) + 0.8;
+           const range = Math.max(0.5, maxVal - minVal);
+
+           const padX = 28;
+           const padY = 22;
+           const chartW = width - padX * 2;
+           const chartH = height - padY * 2;
+
+           // グリッド線（薄く1本）
+           ctx.strokeStyle = '#f3e8ff';
+           ctx.lineWidth = 1;
+           ctx.beginPath();
+           ctx.moveTo(padX, height / 2);
+           ctx.lineTo(width - padX, height / 2);
+           ctx.stroke();
+
+           // 座標計算
+           const points = data.map((d, i) => {
+               const x = data.length === 1
+                   ? width / 2
+                   : padX + (i / (data.length - 1)) * chartW;
+               const y = padY + chartH - ((d.net - minVal) / range) * chartH;
+               return { x, y, label: d.date, val: d.net };
+           });
+
+           // 折れ線描画
+           if (points.length > 1) {
+               ctx.strokeStyle = '#7e22ce';
+               ctx.lineWidth = 2.5;
+               ctx.lineCap = 'round';
+               ctx.lineJoin = 'round';
+               ctx.beginPath();
+               points.forEach((p, i) => {
+                   if (i === 0) ctx.moveTo(p.x, p.y);
+                   else ctx.lineTo(p.x, p.y);
+               });
+               ctx.stroke();
+           }
+
+           // ポイントと数値ラベル描画
+           points.forEach((p, i) => {
+               const isLast = i === points.length - 1;
+               ctx.fillStyle = isLast ? '#ec4899' : '#7e22ce';
+               ctx.beginPath();
+               ctx.arc(p.x, p.y, isLast ? 8 : 6, 0, Math.PI * 2);
+               ctx.fill();
+
+               // 最初と最後、またはデータ数が少ないときは数値を表示（超巨大フォント）
+               if (isLast || i === 0 || points.length <= 5) {
+                   ctx.fillStyle = isLast ? '#db2777' : '#581c87';
+                   ctx.font = isLast ? 'bold 22px Inter, sans-serif' : 'bold 19px Inter, sans-serif';
+                   ctx.textAlign = 'center';
+                   ctx.fillText(`${p.val}`, p.x, p.y - 14);
+
+                   ctx.fillStyle = '#7e22ce';
+                   ctx.font = 'bold 17px Inter, sans-serif';
+                   ctx.fillText(p.label, p.x, height - 6);
+               }
+           });
+       }
+
+       /**
+        * 新しい開拓ミッションをガチャで引く
+        */
+       function rollNewMission(isInitial = false) {
+           let nextIdx = Math.floor(Math.random() * pioneerMissions.length);
+           if (!isInitial && pioneerMissions.length > 1) {
+               while (nextIdx === appState.currentMissionIndex) {
+                   nextIdx = Math.floor(Math.random() * pioneerMissions.length);
+               }
+           }
+           appState.currentMissionIndex = nextIdx;
+           const m = pioneerMissions[nextIdx];
+
+           const card = document.getElementById('missionCard');
+           card.classList.remove('animate-pop');
+           void card.offsetWidth; // リフロー強制でアニメーション再発火
+           card.classList.add('animate-pop');
+
+           document.getElementById('missionCategory').textContent = m.category;
+           document.getElementById('missionTime').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${m.time}`;
+           document.getElementById('missionTitle').textContent = m.title;
+           document.getElementById('missionDesc').textContent = m.desc;
+       }
+
+       /**
+        * ミッション開拓完了！
+        */
+       function completeMission() {
+           const m = pioneerMissions[appState.currentMissionIndex];
+           const now = new Date();
+           const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+
+           appState.completedMissions.unshift({
+               date: dateStr,
+               category: m.category,
+               title: m.title
+           });
+
+           saveState();
+           document.getElementById('pioneerCount').textContent = appState.completedMissions.length;
+           renderHistory();
+           showToast("新開拓完了！次の刺激へ進もう！", "fa-flag-checkered");
+
+           // 達成したら即座に次の新しいミッションへ切り替える（飽きさせない）
+           setTimeout(() => {
+               rollNewMission();
+           }, 350);
+       }
+
+       /**
+        * 開拓リストの描画
+        */
+       function renderHistory() {
+           const listEl = document.getElementById('historyList');
+           const badgeEl = document.getElementById('logCountBadge');
+           const logs = appState.completedMissions;
+
+           badgeEl.textContent = `${logs.length}件`;
+
+           if (logs.length === 0) {
+               listEl.innerHTML = `<li class="text-purple-600 font-bold text-center py-5 leading-relaxed">まだ開拓の足跡はありません。<br>上のミッションを1つ潰してみよう！</li>`;
+               return;
+           }
+
+           listEl.innerHTML = logs.map(item => `
+               <li class="flex flex-col sm:flex-row sm:items-start gap-2.5 bg-purple-50/80 p-5 rounded-2xl border-2 border-purple-200">
+                   <span class="font-mono font-black text-xl text-pink-700 bg-pink-100 px-3.5 py-1 rounded-full self-start shrink-0">
+                       ${item.date}
+                   </span>
+                   <div class="leading-relaxed">
+                       <span class="font-black text-2xl text-purple-950">${item.title}</span>
+                   </div>
+               </li>
+           `).join('');
+       }
+
+       /**
+        * トースト通知表示
+        */
+       let toastTimer = null;
+       function showToast(msg, iconClass = "fa-circle-check") {
+           const toast = document.getElementById('toast');
+           document.getElementById('toastMsg').textContent = msg;
+           document.getElementById('toastIcon').className = `fa-solid ${iconClass} text-iki-gold`;
+
+           toast.classList.remove('opacity-0', 'translate-y-3');
+           toast.classList.add('opacity-100', 'translate-y-0');
+
+           clearTimeout(toastTimer);
+           toastTimer = setTimeout(() => {
+               toast.classList.remove('opacity-100', 'translate-y-0');
+               toast.classList.add('opacity-0', 'translate-y-3');
+           }, 2400);
+       }
+
+       /**
+        * リセットモーダル制御
+        */
+       function clearHistoryPrompt() {
+           const modal = document.getElementById('resetModal');
+           modal.classList.remove('hidden');
+           modal.classList.add('flex');
+       }
+
+       function closeResetModal() {
+           const modal = document.getElementById('resetModal');
+           modal.classList.add('hidden');
+           modal.classList.remove('flex');
+       }
+
+       function executeReset() {
+           appState.weights = [];
+           appState.completedMissions = [];
+           saveState();
+           renderChart();
+           renderHistory();
+           document.getElementById('pioneerCount').textContent = '0';
+           closeResetModal();
+           showToast("キレイさっぱりリセットしました！", "fa-wind");
+       }
+   </script>
+</body>
+</html>
