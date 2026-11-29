@@ -1,856 +1,890 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
- <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>すこやか毎日手帳（74歳からの健康管理アプリ）</title>
- <style>
-   /* 全体の基本設定：大きな文字と高コントラストで読みやすさを優先 */
-   * {
-     box-sizing: border-box;
-   }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>すこやか毎日手帳（74歳からの健康管理アプリ）</title>
+  <style>
+    /* 全体の基本設定：大きな文字と高コントラストで読みやすさを優先 */
+    * {
+      box-sizing: border-box;
+    }
 
-   body {
-     margin: 0;
-     padding: 0;
-     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-     background-color: #f5f5f4;
-     color: #1c1917;
-     font-size: 22px;
-     line-height: 1.65;
-   }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background-color: #f5f5f4;
+      color: #1c1917;
+      font-size: 22px;
+      line-height: 1.65;
+      -webkit-tap-highlight-color: rgba(21, 128, 61, 0.22);
+      touch-action: manipulation;
+    }
 
-   .app-container {
-     max-width: 780px;
-     margin: 0 auto;
-     padding: 16px 16px 48px 16px;
-   }
+    button,
+    .nav-btn,
+    .big-btn,
+    .check-item {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-   /* ヘッダー */
-   .header-card {
-     background-color: #ffffff;
-     border: 2px solid #d6d3d1;
-     border-radius: 18px;
-     padding: 18px 20px;
-     margin-bottom: 16px;
-   }
+    .app-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 16px 48px 16px;
+    }
 
-   .app-title {
-     margin: 0 0 6px 0;
-     font-size: 30px;
-     font-weight: 800;
-     color: #14532d;
-   }
+    /* ヘッダー */
+    .header-card {
+      background-color: #ffffff;
+      border: 2px solid #d6d3d1;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
 
-   .app-subtitle {
-     margin: 0;
-     font-size: 21px;
-     color: #44403c;
-   }
+    .app-title {
+      margin: 0 0 6px 0;
+      font-size: 30px;
+      font-weight: 800;
+      color: #14532d;
+    }
 
-   /* 基準サイズ：上まぶたの重さ・見えにくさケア（24px）をアプリ全体の文字基準にする */
-   .eyelid-standard-title {
-     margin: 0 0 8px 0;
-     font-size: 24px;
-     font-weight: 800;
-     color: #0f766e;
-   }
+    .app-subtitle {
+      margin: 0;
+      font-size: 21px;
+      color: #44403c;
+    }
 
-   /* ナビゲーションタブ */
-   .nav-grid {
-     display: grid;
-     grid-template-columns: repeat(2, 1fr);
-     gap: 10px;
-     margin-bottom: 18px;
-   }
+    /* 基準サイズ：上まぶたの重さ・見えにくさケア（24px）をアプリ全体の文字基準にする */
+    .eyelid-standard-title {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f766e;
+    }
 
-   @media (min-width: 600px) {
-     .nav-grid {
-       grid-template-columns: repeat(4, 1fr);
-     }
-   }
+    /* ナビゲーションタブ */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
 
-   .nav-btn {
-     background-color: #ffffff;
-     color: #1c1917;
-     border: 2px solid #a8a29e;
-     border-radius: 14px;
-     padding: 14px 10px;
-     font-size: 21px;
-     font-weight: 700;
-     cursor: pointer;
-     min-height: 64px;
-     text-align: center;
-   }
+    @media (min-width: 600px) {
+      .nav-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
 
-   .nav-btn.active {
-     background-color: #15803d;
-     color: #ffffff;
-     border-color: #15803d;
-   }
+    .nav-btn {
+      background-color: #ffffff;
+      color: #1c1917;
+      border: 2px solid #a8a29e;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 64px;
+      text-align: center;
+    }
 
-   /* カード */
-   .card {
-     background-color: #ffffff;
-     border: 2px solid #d6d3d1;
-     border-radius: 18px;
-     padding: 20px;
-     margin-bottom: 18px;
-   }
+    .nav-btn.active {
+      background-color: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
 
-   .card-title {
-     margin: 0 0 12px 0;
-     font-size: 24px;
-     font-weight: 800;
-     color: #1c1917;
-   }
+    /* カード */
+    .card {
+      background-color: #ffffff;
+      border: 2px solid #d6d3d1;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
 
-   .card-text {
-     margin: 0 0 14px 0;
-     font-size: 22px;
-     color: #292524;
-   }
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1c1917;
+    }
 
-   /* 体重管理エリア */
-   .weight-box {
-     background-color: #f0fdf4;
-     border: 2px solid #86efac;
-     border-radius: 16px;
-     padding: 18px;
-     text-align: center;
-   }
+    .card-text {
+      margin: 0 0 14px 0;
+      font-size: 22px;
+      color: #292524;
+    }
 
-   .weight-display {
-     font-size: 38px;
-     font-weight: 800;
-     color: #14532d;
-     margin: 8px 0;
-   }
+    /* 体重管理エリア */
+    .weight-box {
+      background-color: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
 
-   .weight-controls {
-     display: flex;
-     justify-content: center;
-     align-items: center;
-     gap: 14px;
-     flex-wrap: wrap;
-     margin: 14px 0;
-   }
+    .weight-display {
+      font-size: 38px;
+      font-weight: 800;
+      color: #14532d;
+      margin: 8px 0;
+    }
 
-   .big-btn {
-     background-color: #15803d;
-     color: #ffffff;
-     border: none;
-     border-radius: 14px;
-     padding: 14px 24px;
-     font-size: 24px;
-     font-weight: 800;
-     cursor: pointer;
-     min-height: 60px;
-   }
+    .weight-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
 
-   .big-btn.secondary {
-     background-color: #e7e5e4;
-     color: #1c1917;
-     border: 2px solid #a8a29e;
-   }
+    .big-btn {
+      background-color: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 60px;
+    }
 
-   .big-btn.teal {
-     background-color: #0f766e;
-   }
+    .big-btn.secondary {
+      background-color: #e7e5e4;
+      color: #1c1917;
+      border: 2px solid #a8a29e;
+    }
 
-   .progress-track {
-     width: 100%;
-     height: 24px;
-     background-color: #e7e5e4;
-     border-radius: 999px;
-     overflow: hidden;
-     margin: 12px 0;
-     border: 1px solid #a8a29e;
-   }
+    .big-btn.teal {
+      background-color: #0f766e;
+    }
 
-   .progress-fill {
-     height: 100%;
-     background-color: #16a34a;
-     transition: width 0.25s ease;
-   }
+    .progress-track {
+      width: 100%;
+      height: 24px;
+      background-color: #e7e5e4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+      border: 1px solid #a8a29e;
+    }
 
-   /* チェックリスト */
-   .check-item {
-     display: flex;
-     align-items: center;
-     gap: 14px;
-     background-color: #fafaf9;
-     border: 2px solid #d6d3d1;
-     border-radius: 14px;
-     padding: 14px 16px;
-     margin-bottom: 12px;
-     cursor: pointer;
-     min-height: 64px;
-   }
+    .progress-fill {
+      height: 100%;
+      background-color: #16a34a;
+      transition: width 0.25s ease;
+    }
 
-   .check-item.done {
-     background-color: #f0fdf4;
-     border-color: #4ade80;
-   }
+    /* チェックリスト */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: #fafaf9;
+      border: 2px solid #d6d3d1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      min-height: 64px;
+    }
 
-   .check-mark {
-     font-size: 28px;
-     flex-shrink: 0;
-   }
+    .check-item.done {
+      background-color: #f0fdf4;
+      border-color: #4ade80;
+    }
 
-   .check-label {
-     font-size: 22px;
-     font-weight: 700;
-   }
+    .check-mark {
+      font-size: 28px;
+      flex-shrink: 0;
+    }
 
-   /* おやつガイド */
-   .snack-item {
-     border: 2px solid #e7e5e4;
-     background-color: #fafaf9;
-     border-radius: 14px;
-     padding: 16px;
-     margin-bottom: 12px;
-   }
+    .check-label {
+      font-size: 22px;
+      font-weight: 700;
+    }
 
-   .snack-name {
-     font-size: 24px;
-     font-weight: 800;
-     color: #7c2d12;
-     margin: 0 0 6px 0;
-   }
+    /* おやつガイド */
+    .snack-item {
+      border: 2px solid #e7e5e4;
+      background-color: #fafaf9;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
 
-   .snack-amount {
-     font-size: 22px;
-     font-weight: 700;
-     color: #14532d;
-     margin: 0 0 6px 0;
-   }
+    .snack-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #7c2d12;
+      margin: 0 0 6px 0;
+    }
 
-   /* 注意ボックス */
-   .notice-amber {
-     background-color: #fffbeb;
-     border: 2px solid #f59e0b;
-     border-radius: 14px;
-     padding: 16px;
-     font-size: 22px;
-     color: #451a03;
-   }
+    .snack-amount {
+      font-size: 22px;
+      font-weight: 700;
+      color: #14532d;
+      margin: 0 0 6px 0;
+    }
 
-   .notice-stone {
-     background-color: #f5f5f4;
-     border: 2px solid #a8a29e;
-     border-radius: 14px;
-     padding: 16px;
-     font-size: 22px;
-     color: #292524;
-   }
+    /* 注意ボックス */
+    .notice-amber {
+      background-color: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 22px;
+      color: #451a03;
+    }
 
-   /* タイマー表示 */
-   .timer-box {
-     background-color: #f0fdfa;
-     border: 2px solid #5eead4;
-     border-radius: 16px;
-     padding: 18px;
-     text-align: center;
-     margin-top: 12px;
-   }
+    .notice-stone {
+      background-color: #f5f5f4;
+      border: 2px solid #a8a29e;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 22px;
+      color: #292524;
+    }
 
-   .timer-num {
-     font-size: 42px;
-     font-weight: 800;
-     color: #0f766e;
-     margin: 8px 0;
-   }
+    /* タイマー表示 */
+    .timer-box {
+      background-color: #f0fdfa;
+      border: 2px solid #5eead4;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 12px;
+    }
 
-   /* 日記エリア */
-   textarea.diary-input {
-     width: 100%;
-     min-height: 150px;
-     font-size: 22px;
-     line-height: 1.65;
-     padding: 14px;
-     border: 2px solid #a8a29e;
-     border-radius: 14px;
-     font-family: inherit;
-     color: #1c1917;
-     background-color: #ffffff;
-   }
+    .timer-num {
+      font-size: 42px;
+      font-weight: 800;
+      color: #0f766e;
+      margin: 8px 0;
+    }
 
-   .diary-meta {
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-     flex-wrap: wrap;
-     gap: 10px;
-     margin-top: 10px;
-     font-size: 20px;
-     color: #44403c;
-   }
+    /* 日記エリア */
+    textarea.diary-input {
+      width: 100%;
+      min-height: 150px;
+      font-size: 22px;
+      line-height: 1.65;
+      padding: 14px;
+      border: 2px solid #a8a29e;
+      border-radius: 14px;
+      font-family: inherit;
+      color: #1c1917;
+      background-color: #ffffff;
+    }
 
-   .status-msg {
-     margin-top: 12px;
-     padding: 12px 16px;
-     border-radius: 12px;
-     background-color: #dcfce7;
-     color: #14532d;
-     font-size: 22px;
-     font-weight: 700;
-     display: none;
-   }
+    .diary-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 20px;
+      color: #44403c;
+    }
 
-   .section-panel {
-     display: none;
-   }
+    .status-msg {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background-color: #dcfce7;
+      color: #14532d;
+      font-size: 22px;
+      font-weight: 700;
+      display: none;
+    }
 
-   .section-panel.active {
-     display: block;
-   }
- </style>
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+  </style>
 </head>
 <body>
- <div class="app-container">
-   <!-- アプリ見出し -->
-   <header class="header-card">
-     <h1 class="app-title">🌿 すこやか毎日手帳</h1>
-     <p class="app-subtitle">
-       74歳・目標65kg（現在68kg）｜軽やかな体・目と記憶力・腎臓いたわりケア
-     </p>
-   </header>
-
-   <!-- 画面切り替えボタン -->
-   <nav class="nav-grid" aria-label="主な機能">
-     <button type="button" class="nav-btn active" data-tab="daily">日課・体重</button>
-     <button type="button" class="nav-btn" data-tab="snack">おやつ・腎臓</button>
-     <button type="button" class="nav-btn" data-tab="eye">目・からだ</button>
-     <button type="button" class="nav-btn" data-tab="diary">ひとこと日記</button>
-   </nav>
-
-   <!-- 1. 日課・体重画面 -->
-   <section id="tab-daily" class="section-panel active">
-     <div class="card">
-       <h2 class="card-title">⚖️ 体重管理（68kg → 65kg目標）</h2>
-       <div class="weight-box">
-         <div class="card-text">現在の記録体重</div>
-         <div id="weightValue" class="weight-display">68.0 kg</div>
-         <div id="goalStatus" class="card-text" style="font-weight:700; color:#15803d;">
-           目標65.0kgまで あと 3.0 kg
-         </div>
-
-         <div class="progress-track">
-           <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
-         </div>
-
-         <div class="weight-controls">
-           <button type="button" id="minusWeightBtn" class="big-btn secondary">－ 0.1 kg</button>
-           <button type="button" id="plusWeightBtn" class="big-btn secondary">＋ 0.1 kg</button>
-           <button type="button" id="saveWeightBtn" class="big-btn">体重を保存</button>
-         </div>
-         <div id="weightSavedMsg" class="status-msg">体重を記録しました！</div>
-       </div>
-     </div>
-
-     <div class="card">
-       <h2 class="card-title">✅ 今日の日課チェック</h2>
-       <p class="card-text">
-         できたものにタップして印をつけましょう。毎日少しずつ続けることが風邪予防や軽やかな体につながります。
-       </p>
-       <div id="checklistContainer"></div>
-       <div class="notice-stone" style="margin-top:12px;">
-         🍽️ <strong>早食い対策のひと言：</strong> 食事やおやつの一口ごとに箸やスプーンを机に置き、よく噛んでから次を口に運ぶと、食べすぎや胃腸・腎臓への負担を防ぎやすくなります。
-       </div>
-     </div>
-   </section>
-
-   <!-- 2. おやつ・腎臓ケア画面 -->
-   <section id="tab-snack" class="section-panel">
-     <div class="card">
-       <h2 class="card-title">🍬 好きなおやつの安心目安（腎臓いたわり）</h2>
-       <p class="card-text">
-         腎臓の手術後の食生活では、塩分・カリウム・リンのとりすぎに気をつけながら、量を決めて楽しむのがポイントです。
-       </p>
-
-       <div class="snack-item">
-         <h3 class="snack-name">🍫 チョコレート</h3>
-         <p class="snack-amount">目安：1日 1〜2かけ（約10g前後）まで</p>
-         <p class="card-text" style="margin:0;">
-           糖分やリン・カリウムが含まれるため、大きめの一枚を食べきらず、小さなかけらをゆっくり味わうのがおすすめです。
-         </p>
-       </div>
-
-       <div class="snack-item">
-         <h3 class="snack-name">🍘 おせんべい</h3>
-         <p class="snack-amount">目安：1日 1〜2枚（薄味・減塩タイプが安心）</p>
-         <p class="card-text" style="margin:0;">
-           しょうゆ味などは塩分が多くなりがちです。あらかじめ食べる枚数をお皿に出してから食べると安心です。
-         </p>
-       </div>
-
-       <div class="snack-item">
-         <h3 class="snack-name">🍡 ゆべし</h3>
-         <p class="snack-amount">目安：1日 ひと切れ（約20〜30g前後）まで</p>
-         <p class="card-text" style="margin:0;">
-           もちもちして満足感がありますが、糖質やカロリーが高めなので、65kg目標のためにもひと切れを目安にしましょう。
-         </p>
-       </div>
-
-       <div class="snack-item">
-         <h3 class="snack-name">🥜 ピーナッツ</h3>
-         <p class="snack-amount">目安：1日 5〜10粒（無塩・素焼きがおすすめ）</p>
-         <p class="card-text" style="margin:0;">
-           塩付きや食べすぎは塩分・脂質・リンが増えます。少量を手のひらに出して、よく噛んで楽しみましょう。
-         </p>
-       </div>
-
-       <div class="notice-amber">
-         ⚠️ <strong>大切なご案内：</strong> 腎臓の状態や血液検査の数値によって、控えるべき量や制限は一人ひとり異なります。主治医・管理栄養士の指示がある場合はそちらを最優先にしてください。
-       </div>
-     </div>
-
-     <div class="card">
-       <h2 class="card-title">🥗 毎日の食事で気をつけたいポイント</h2>
-       <ul style="margin:0; padding-left:24px; font-size:22px; color:#292524;">
-         <li style="margin-bottom:10px;"><strong>一口ごとに箸を置く（早食い対策）：</strong> 噛んでいる間は箸やスプーンを置き、ゆっくり味わうことで満腹感が得やすくなり、65kgへの体重管理にもつながります。</li>
-         <li style="margin-bottom:10px;"><strong>汁物・調味料をひかえめに：</strong> 麺類の汁を残したり、醤油・ソースは「かける」より「つける」に変えるだけでも塩分を減らせます。</li>
-         <li style="margin-bottom:10px;"><strong>野菜のゆでこぼし・水さらし：</strong> カリウムが気になる場合は、野菜を細かく切ってゆでこぼしたり水にさらしたりする工夫が役立ちます。</li>
-         <li><strong>加工食品・インスタントの頻度を抑える：</strong> ハム・練り製品・加工食品は塩分やリンが多くなりやすいため、新鮮な食材を中心にしましょう。</li>
-       </ul>
-     </div>
-   </section>
-
-   <!-- 3. 目・からだケア画面 -->
-   <section id="tab-eye" class="section-panel">
-     <div class="card">
-       <!-- 基準サイズ（24px）の見出し -->
-       <h2 class="eyelid-standard-title">👁️ 上まぶたの重さ・見えにくさケア</h2>
-       <p class="card-text">
-         手でまぶたを上げるとよく見える場合、上まぶたの皮膚のたるみや筋肉の衰え（眼瞼下垂ぎみ）が関わっていることがあります。おでこにしわを寄せずにできるやさしいケアを試してみましょう。
-       </p>
-
-       <div class="timer-box">
-         <div class="card-text" style="font-weight:700; color:#0f766e;">
-           まぶたパチパチ＆10秒キープ体操タイマー
-         </div>
-         <div id="eyeTimerDisplay" class="timer-num">10 秒</div>
-         <div class="card-text" id="eyeTimerGuide">
-           おでこに指を軽く当てて動かないようにし、まぶたの力だけで目を大きく開けたり閉じたりします。
-         </div>
-         <div class="weight-controls">
-           <button type="button" id="startEyeTimerBtn" class="big-btn teal">10秒タイマー開始</button>
-           <button type="button" id="resetEyeTimerBtn" class="big-btn secondary">リセット</button>
-         </div>
-       </div>
-
-       <div class="notice-amber" style="margin-top:14px;">
-         🩺 <strong>眼科へのご相談目安：</strong> 視界が狭くて歩きにくい・つまずきやすい、左右差が大きい、頭痛や肩こりが強い場合は、一度眼科でまぶたや目の状態をご相談ください。
-       </div>
-     </div>
-
-     <div class="card">
-       <h2 class="card-title">🚶 体を軽やかに動かす＆風邪予防の習慣</h2>
-       <ul style="margin:0; padding-left:24px; font-size:22px; color:#292524;">
-         <li style="margin-bottom:10px;"><strong>朝夕の肩まわし・足踏み：</strong> 椅子に座ったままでも、肩をぐるりと回したり足踏みをしたりして、血流を促しましょう。</li>
-         <li style="margin-bottom:10px;"><strong>無理のない短いお散歩：</strong> 1回5〜10分でも外に出て光を浴びると、気分のリフレッシュや足腰の維持に役立ちます。</li>
-         <li><strong>手洗い・うがい・保湿：</strong> 外出から戻ったら石けんでの手洗いとうがいを行い、部屋の乾燥を防ぐことで風邪をひきにくい体を保ちます。</li>
-       </ul>
-     </div>
-   </section>
-
-   <!-- 4. ひとこと日記画面 -->
-   <section id="tab-diary" class="section-panel">
-     <div class="card">
-       <h2 class="card-title">📓 今日のひとこと日記（記憶力ケア）</h2>
-       <p class="card-text">
-         「今日食べたおやつ」「見かけた花や空」「嬉しかったこと」などを短く残すだけでも、出来事を思い出す練習になり記憶力の維持につながります。
-       </p>
-
-       <textarea
-         id="diaryTextarea"
-         class="diary-input"
-         maxlength="500"
-         placeholder="例：今日はおせんべいを1枚食べて、散歩のあとにまぶたの体操をした。気分がすっきりした。"
-</textarea>
-
-       <div class="diary-meta">
-         <span id="diaryCount">0 / 500 文字</span>
-         <span id="diarySavedTime">まだ保存されていません</span>
-       </div>
-
-       <div class="weight-controls" style="justify-content:flex-start;">
-         <button type="button" id="saveDiaryBtn" class="big-btn">日記を保存する</button>
-         <button type="button" id="clearDiaryBtn" class="big-btn secondary">書き直す</button>
-       </div>
-
-       <div id="diarySavedMsg" class="status-msg">日記をお使いの端末に保存しました！</div>
-
-       <div class="notice-stone" style="margin-top:16px;">
-         📱 <strong>保管場所と携帯への負担について：</strong> 日記はお使いの携帯（ブラウザ内の保存領域）だけに保管され、外部には送信されません。文字だけなので容量はごくわずか（1回最大500文字）で、携帯に負担をかけにくい仕組みです。
-       </div>
-     </div>
-   </section>
- </div>
-
- <script>
-   (function () {
-     // プレビュー環境（iframe等）でも例外で処理が止まらないよう、メモリ上の予備領域も用意する
-     const memoryStorage = {};
-
-     function safeGetItem(key, fallback) {
-       try {
-         if (window && window.localStorage) {
-           const val = window.localStorage.getItem(key);
-           if (val !== null && val !== undefined) {
-             return val;
-           }
-         }
-       } catch (err) {
-         // ストレージアクセス制限時はメモリ領域へフォールバック
-       }
-       return Object.prototype.hasOwnProperty.call(memoryStorage, key)
-         ? memoryStorage[key]
-         : fallback;
-     }
-
-     function safeSetItem(key, value) {
-       const strVal = String(value);
-       memoryStorage[key] = strVal;
-       try {
-         if (window && window.localStorage) {
-           window.localStorage.setItem(key, strVal);
-         }
-         return true;
-       } catch (err) {
-         return true;
-       }
-     }
-
-     // 体重管理ロジック（初期68.0kg、目標65.0kg）
-     const startWeight = 68.0;
-     const targetWeight = 65.0;
-     let currentWeight = parseFloat(safeGetItem('sukoyaka_weight_v1', String(startWeight)));
-     if (isNaN(currentWeight)) {
-       currentWeight = startWeight;
-     }
-
-     const weightValueEl = document.getElementById('weightValue');
-     const goalStatusEl = document.getElementById('goalStatus');
-     const progressBarEl = document.getElementById('progressBar');
-     const weightSavedMsg = document.getElementById('weightSavedMsg');
-
-     function renderWeight() {
-       const rounded = Math.round(currentWeight * 10) / 10;
-       currentWeight = rounded;
-       if (weightValueEl) {
-         weightValueEl.textContent = rounded.toFixed(1) + ' kg';
-       }
-
-       const diff = Math.round((rounded - targetWeight) * 10) / 10;
-       if (goalStatusEl) {
-         if (diff <= 0) {
-           goalStatusEl.textContent = '🎉 目標65.0kgを達成しています！この調子で維持しましょう。';
-         } else {
-           goalStatusEl.textContent = '目標65.0kgまで あと ' + diff.toFixed(1) + ' kg';
-         }
-       }
-
-       const totalToLose = startWeight - targetWeight;
-       const lostSoFar = startWeight - rounded;
-       const pct = Math.max(0, Math.min(100, (lostSoFar / totalToLose) * 100));
-       if (progressBarEl) {
-         progressBarEl.style.width = pct.toFixed(0) + '%';
-       }
-     }
-
-     function adjustWeight(delta) {
-       currentWeight = Math.max(30.0, Math.min(150.0, currentWeight + delta));
-       renderWeight();
-     }
-
-     function saveWeight() {
-       safeSetItem('sukoyaka_weight_v1', currentWeight.toFixed(1));
-       if (weightSavedMsg) {
-         weightSavedMsg.style.display = 'block';
-         setTimeout(function () {
-           weightSavedMsg.style.display = 'none';
-         }, 2500);
-       }
-     }
-
-     renderWeight();
-
-     // 日課チェックリスト
-     const defaultTasks = [
-       { id: 'wash', label: '帰宅後の手洗い・うがいをする（風邪予防）', done: false },
-       { id: 'walk', label: 'ストレッチや軽い散歩で体を動かす', done: false },
-       { id: 'eye', label: 'まぶたの体操・目の休憩をする', done: false },
-       { id: 'snack', label: 'おやつは目安量を守って楽しむ（腎臓ケア）', done: false },
-       { id: 'pace', label: '一口ごとに箸を置いてゆっくり噛む（早食い対策）', done: false },
-       { id: 'diary', label: '今日のひとこと日記を書く（記憶力ケア）', done: false }
-     ];
-
-     let tasks = defaultTasks.map(function (t) {
-       return { id: t.id, label: t.label, done: t.done };
-     });
-
-     try {
-       const savedTasks = JSON.parse(safeGetItem('sukoyaka_tasks_v1', 'null'));
-       if (Array.isArray(savedTasks) && savedTasks.length > 0) {
-         tasks = defaultTasks.map(function (def) {
-           const found = savedTasks.find(function (item) {
-             return item && item.id === def.id;
-           });
-           return {
-             id: def.id,
-             label: def.label,
-             done: found ? Boolean(found.done) : false
-           };
-         });
-       }
-     } catch (err) {
-       // 保存データが壊れている場合は初期状態を使用
-     }
-
-     const checklistContainer = document.getElementById('checklistContainer');
-
-     function renderChecklist() {
-       if (!checklistContainer) return;
-       checklistContainer.innerHTML = '';
-       tasks.forEach(function (task, index) {
-         const itemDiv = document.createElement('div');
-         itemDiv.className = 'check-item' + (task.done ? ' done' : '');
-         itemDiv.setAttribute('role', 'button');
-         itemDiv.setAttribute('tabindex', '0');
-         itemDiv.setAttribute('data-task-index', String(index));
-
-         const markSpan = document.createElement('span');
-         markSpan.className = 'check-mark';
-         markSpan.textContent = task.done ? '✅' : '⬜';
-
-         const labelSpan = document.createElement('span');
-         labelSpan.className = 'check-label';
-         labelSpan.textContent = task.label;
-
-         itemDiv.appendChild(markSpan);
-         itemDiv.appendChild(labelSpan);
-         checklistContainer.appendChild(itemDiv);
-       });
-     }
-
-     function toggleTaskAtIndex(index) {
-       if (index < 0 || index >= tasks.length) return;
-       tasks[index].done = !tasks[index].done;
-       safeSetItem('sukoyaka_tasks_v1', JSON.stringify(tasks));
-       renderChecklist();
-     }
-
-     renderChecklist();
-
-     // まぶた体操10秒タイマー
-     let eyeSeconds = 10;
-     let eyeInterval = null;
-
-     const eyeTimerDisplay = document.getElementById('eyeTimerDisplay');
-     const eyeTimerGuide = document.getElementById('eyeTimerGuide');
-
-     function stopEyeTimer() {
-       if (eyeInterval !== null) {
-         clearInterval(eyeInterval);
-         eyeInterval = null;
-       }
-     }
-
-     function startEyeTimer() {
-       stopEyeTimer();
-       eyeSeconds = 10;
-       if (eyeTimerDisplay) {
-         eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
-       }
-       if (eyeTimerGuide) {
-         eyeTimerGuide.textContent = 'おでこを動かさず、まぶたをゆっくり開閉してみましょう！';
-       }
-
-       eyeInterval = setInterval(function () {
-         eyeSeconds -= 1;
-         if (eyeSeconds > 0) {
-           if (eyeTimerDisplay) {
-             eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
-           }
-         } else {
-           stopEyeTimer();
-           if (eyeTimerDisplay) {
-             eyeTimerDisplay.textContent = '完了！';
-           }
-           if (eyeTimerGuide) {
-             eyeTimerGuide.textContent = 'おつかれさまでした。目を閉じて数秒休ませましょう。';
-           }
-         }
-       }, 1000);
-     }
-
-     function resetEyeTimer() {
-       stopEyeTimer();
-       eyeSeconds = 10;
-       if (eyeTimerDisplay) {
-         eyeTimerDisplay.textContent = '10 秒';
-       }
-       if (eyeTimerGuide) {
-         eyeTimerGuide.textContent = 'おでこに指を軽く当てて動かないようにし、まぶたの力だけで目を大きく開けたり閉じたりします。';
-       }
-     }
-
-     // ひとこと日記
-     const diaryTextarea = document.getElementById('diaryTextarea');
-     const diaryCount = document.getElementById('diaryCount');
-     const diarySavedTime = document.getElementById('diarySavedTime');
-     const diarySavedMsg = document.getElementById('diarySavedMsg');
-
-     const savedDiaryText = safeGetItem('sukoyaka_diary_text_v1', '');
-     const savedDiaryDate = safeGetItem('sukoyaka_diary_date_v1', '');
-
-     if (diaryTextarea) {
-       diaryTextarea.value = savedDiaryText;
-     }
-     if (diarySavedTime && savedDiaryDate) {
-       diarySavedTime.textContent = '最終保存：' + savedDiaryDate;
-     }
-
-     function updateDiaryCount() {
-       if (!diaryTextarea || !diaryCount) return;
-       const len = diaryTextarea.value.length;
-       diaryCount.textContent = len + ' / 500 文字';
-     }
-
-     if (diaryTextarea) {
-       diaryTextarea.addEventListener('input', updateDiaryCount);
-     }
-     updateDiaryCount();
-
-     function saveDiary() {
-       if (!diaryTextarea) return;
-       const text = diaryTextarea.value.slice(0, 500);
-       diaryTextarea.value = text;
-       updateDiaryCount();
-
-       const now = new Date();
-       const stamp =
-         now.getFullYear() +
-         '/' +
-         String(now.getMonth() + 1).padStart(2, '0') +
-         '/' +
-         String(now.getDate()).padStart(2, '0') +
-         ' ' +
-         String(now.getHours()).padStart(2, '0') +
-         ':' +
-         String(now.getMinutes()).padStart(2, '0');
-
-       safeSetItem('sukoyaka_diary_text_v1', text);
-       safeSetItem('sukoyaka_diary_date_v1', stamp);
-       if (diarySavedTime) {
-         diarySavedTime.textContent = '最終保存：' + stamp;
-       }
-
-       if (diarySavedMsg) {
-         diarySavedMsg.style.display = 'block';
-         setTimeout(function () {
-           diarySavedMsg.style.display = 'none';
-         }, 2500);
-       }
-     }
-
-     function clearDiary() {
-       if (diaryTextarea) {
-         diaryTextarea.value = '';
-       }
-       updateDiaryCount();
-       safeSetItem('sukoyaka_diary_text_v1', '');
-       if (diarySavedTime) {
-         diarySavedTime.textContent = '書き直し中です（まだ保存されていません）';
-       }
-     }
-
-     function switchTab(targetTab) {
-       if (!targetTab) return;
-       const allTabBtns = document.querySelectorAll('.nav-btn');
-       const allPanels = document.querySelectorAll('.section-panel');
-
-       allTabBtns.forEach(function (b) {
-         if (b.getAttribute('data-tab') === targetTab) {
-           b.classList.add('active');
-         } else {
-           b.classList.remove('active');
-         }
-       });
-
-       allPanels.forEach(function (panel) {
-         if (panel.id === 'tab-' + targetTab) {
-           panel.classList.add('active');
-         } else {
-           panel.classList.remove('active');
-         }
-       });
-     }
-
-     // ドキュメント全体でクリック/タップを受け取り、各ボタンや日課項目へ確実に振り分ける
-     document.addEventListener('click', function (event) {
-       const target = event.target;
-       if (!target || typeof target.closest !== 'function') return;
-
-       const tabBtn = target.closest('.nav-btn');
-       if (tabBtn) {
-         switchTab(tabBtn.getAttribute('data-tab'));
-         return;
-       }
-
-       const checkItem = target.closest('.check-item[data-task-index]');
-       if (checkItem) {
-         const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
-         toggleTaskAtIndex(idx);
-         return;
-       }
-
-       const actionBtn = target.closest('button');
-       if (!actionBtn) return;
-
-       switch (actionBtn.id) {
-         case 'minusWeightBtn':
-           adjustWeight(-0.1);
-           break;
-         case 'plusWeightBtn':
-           adjustWeight(0.1);
-           break;
-         case 'saveWeightBtn':
-           saveWeight();
-           break;
-         case 'startEyeTimerBtn':
-           startEyeTimer();
-           break;
-         case 'resetEyeTimerBtn':
-           resetEyeTimer();
-           break;
-         case 'saveDiaryBtn':
-           saveDiary();
-           break;
-         case 'clearDiaryBtn':
-           clearDiary();
-           break;
-         default:
-           break;
-       }
-     });
-
-     // キーボード操作（Enter / Space）にも対応
-     document.addEventListener('keydown', function (event) {
-       if (event.key !== 'Enter' && event.key !== ' ') return;
-       const target = event.target;
-       if (!target || typeof target.closest !== 'function') return;
-
-       const checkItem = target.closest('.check-item[data-task-index]');
-       if (checkItem) {
-         event.preventDefault();
-         const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
-         toggleTaskAtIndex(idx);
-       }
-     });
-   })();
- </script>
+  <div class="app-container">
+    <!-- アプリ見出し -->
+    <header class="header-card">
+      <h1 class="app-title">🌿 すこやか毎日手帳</h1>
+      <p class="app-subtitle">
+        74歳・目標65kg（現在68kg）｜軽やかな体・目と記憶力・腎臓いたわりケア
+      </p>
+    </header>
+
+    <!-- 画面切り替えボタン -->
+    <nav class="nav-grid" aria-label="主な機能">
+      <button type="button" class="nav-btn active" data-tab="daily">日課・体重</button>
+      <button type="button" class="nav-btn" data-tab="snack">おやつ・腎臓</button>
+      <button type="button" class="nav-btn" data-tab="eye">目・からだ</button>
+      <button type="button" class="nav-btn" data-tab="diary">ひとこと日記</button>
+    </nav>
+
+    <!-- 1. 日課・体重画面 -->
+    <section id="tab-daily" class="section-panel active">
+      <div class="card">
+        <h2 class="card-title">⚖️ 体重管理（68kg → 65kg目標）</h2>
+        <div class="weight-box">
+          <div class="card-text">現在の記録体重</div>
+          <div id="weightValue" class="weight-display">68.0 kg</div>
+          <div id="goalStatus" class="card-text" style="font-weight:700; color:#15803d;">
+            目標65.0kgまで あと 3.0 kg
+          </div>
+
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="weight-controls">
+            <button type="button" id="minusWeightBtn" class="big-btn secondary">－ 0.1 kg</button>
+            <button type="button" id="plusWeightBtn" class="big-btn secondary">＋ 0.1 kg</button>
+            <button type="button" id="saveWeightBtn" class="big-btn">体重を保存</button>
+          </div>
+          <div id="weightSavedMsg" class="status-msg">体重を記録しました！</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">✅ 今日の日課チェック</h2>
+        <p class="card-text">
+          できたものにタップして印をつけましょう。毎日少しずつ続けることが風邪予防や軽やかな体につながります。
+        </p>
+        <div id="checklistContainer"></div>
+        <div class="notice-stone" style="margin-top:12px;">
+          🍽️ <strong>早食い対策のひと言：</strong> 食事やおやつの一口ごとに箸やスプーンを机に置き、よく噛んでから次を口に運ぶと、食べすぎや胃腸・腎臓への負担を防ぎやすくなります。
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. おやつ・腎臓ケア画面 -->
+    <section id="tab-snack" class="section-panel">
+      <div class="card">
+        <h2 class="card-title">🍬 好きなおやつの安心目安（腎臓いたわり）</h2>
+        <p class="card-text">
+          腎臓の手術後の食生活では、塩分・カリウム・リンのとりすぎに気をつけながら、量を決めて楽しむのがポイントです。
+        </p>
+
+        <div class="snack-item">
+          <h3 class="snack-name">🍫 チョコレート</h3>
+          <p class="snack-amount">目安：1日 1〜2かけ（約10g前後）まで</p>
+          <p class="card-text" style="margin:0;">
+            糖分やリン・カリウムが含まれるため、大きめの一枚を食べきらず、小さなかけらをゆっくり味わうのがおすすめです。
+          </p>
+        </div>
+
+        <div class="snack-item">
+          <h3 class="snack-name">🍘 おせんべい</h3>
+          <p class="snack-amount">目安：1日 1〜2枚（薄味・減塩タイプが安心）</p>
+          <p class="card-text" style="margin:0;">
+            しょうゆ味などは塩分が多くなりがちです。あらかじめ食べる枚数をお皿に出してから食べると安心です。
+          </p>
+        </div>
+
+        <div class="snack-item">
+          <h3 class="snack-name">🍡 ゆべし</h3>
+          <p class="snack-amount">目安：1日 ひと切れ（約20〜30g前後）まで</p>
+          <p class="card-text" style="margin:0;">
+            もちもちして満足感がありますが、糖質やカロリーが高めなので、65kg目標のためにもひと切れを目安にしましょう。
+          </p>
+        </div>
+
+        <div class="snack-item">
+          <h3 class="snack-name">🥜 ピーナッツ</h3>
+          <p class="snack-amount">目安：1日 5〜10粒（無塩・素焼きがおすすめ）</p>
+          <p class="card-text" style="margin:0;">
+            塩付きや食べすぎは塩分・脂質・リンが増えます。少量を手のひらに出して、よく噛んで楽しみましょう。
+          </p>
+        </div>
+
+        <div class="notice-amber">
+          ⚠️ <strong>大切なご案内：</strong> 腎臓の状態や血液検査の数値によって、控えるべき量や制限は一人ひとり異なります。主治医・管理栄養士の指示がある場合はそちらを最優先にしてください。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🥗 毎日の食事で気をつけたいポイント</h2>
+        <ul style="margin:0; padding-left:24px; font-size:22px; color:#292524;">
+          <li style="margin-bottom:10px;"><strong>一口ごとに箸を置く（早食い対策）：</strong> 噛んでいる間は箸やスプーンを置き、ゆっくり味わうことで満腹感が得やすくなり、65kgへの体重管理にもつながります。</li>
+          <li style="margin-bottom:10px;"><strong>汁物・調味料をひかえめに：</strong> 麺類の汁を残したり、醤油・ソースは「かける」より「つける」に変えるだけでも塩分を減らせます。</li>
+          <li style="margin-bottom:10px;"><strong>野菜のゆでこぼし・水さらし：</strong> カリウムが気になる場合は、野菜を細かく切ってゆでこぼしたり水にさらしたりする工夫が役立ちます。</li>
+          <li><strong>加工食品・インスタントの頻度を抑える：</strong> ハム・練り製品・加工食品は塩分やリンが多くなりやすいため、新鮮な食材を中心にしましょう。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. 目・からだケア画面 -->
+    <section id="tab-eye" class="section-panel">
+      <div class="card">
+        <!-- 基準サイズ（24px）の見出し -->
+        <h2 class="eyelid-standard-title">👁️ 上まぶたの重さ・見えにくさケア</h2>
+        <p class="card-text">
+          手でまぶたを上げるとよく見える場合、上まぶたの皮膚のたるみや筋肉の衰え（眼瞼下垂ぎみ）が関わっていることがあります。おでこにしわを寄せずにできるやさしいケアを試してみましょう。
+        </p>
+
+        <div class="timer-box">
+          <div class="card-text" style="font-weight:700; color:#0f766e;">
+            まぶたパチパチ＆10秒キープ体操タイマー
+          </div>
+          <div id="eyeTimerDisplay" class="timer-num">10 秒</div>
+          <div class="card-text" id="eyeTimerGuide">
+            おでこに指を軽く当てて動かないようにし、まぶたの力だけで目を大きく開けたり閉じたりします。
+          </div>
+          <div class="weight-controls">
+            <button type="button" id="startEyeTimerBtn" class="big-btn teal">10秒タイマー開始</button>
+            <button type="button" id="resetEyeTimerBtn" class="big-btn secondary">リセット</button>
+          </div>
+        </div>
+
+        <div class="notice-amber" style="margin-top:14px;">
+          🩺 <strong>眼科へのご相談目安：</strong> 視界が狭くて歩きにくい・つまずきやすい、左右差が大きい、頭痛や肩こりが強い場合は、一度眼科でまぶたや目の状態をご相談ください。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🚶 体を軽やかに動かす＆風邪予防の習慣</h2>
+        <ul style="margin:0; padding-left:24px; font-size:22px; color:#292524;">
+          <li style="margin-bottom:10px;"><strong>朝夕の肩まわし・足踏み：</strong> 椅子に座ったままでも、肩をぐるりと回したり足踏みをしたりして、血流を促しましょう。</li>
+          <li style="margin-bottom:10px;"><strong>無理のない短いお散歩：</strong> 1回5〜10分でも外に出て光を浴びると、気分のリフレッシュや足腰の維持に役立ちます。</li>
+          <li><strong>手洗い・うがい・保湿：</strong> 外出から戻ったら石けんでの手洗いとうがいを行い、部屋の乾燥を防ぐことで風邪をひきにくい体を保ちます。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. ひとこと日記画面 -->
+    <section id="tab-diary" class="section-panel">
+      <div class="card">
+        <h2 class="card-title">📓 今日のひとこと日記（記憶力ケア）</h2>
+        <p class="card-text">
+          「今日食べたおやつ」「見かけた花や空」「嬉しかったこと」などを短く残すだけでも、出来事を思い出す練習になり記憶力の維持につながります。
+        </p>
+
+        <textarea
+          id="diaryTextarea"
+          class="diary-input"
+          maxlength="500"
+          placeholder="例：今日はおせんべいを1枚食べて、散歩のあとにまぶたの体操をした。気分がすっきりした。"
+        ></textarea>
+
+        <div class="diary-meta">
+          <span id="diaryCount">0 / 500 文字</span>
+          <span id="diarySavedTime">まだ保存されていません</span>
+        </div>
+
+        <div class="weight-controls" style="justify-content:flex-start;">
+          <button type="button" id="saveDiaryBtn" class="big-btn">日記を保存する</button>
+          <button type="button" id="clearDiaryBtn" class="big-btn secondary">書き直す</button>
+        </div>
+
+        <div id="diarySavedMsg" class="status-msg">日記をお使いの端末に保存しました！</div>
+
+        <div class="notice-stone" style="margin-top:16px;">
+          📱 <strong>保管場所と携帯への負担について：</strong> 日記はお使いの携帯（ブラウザ内の保存領域）だけに保管され、外部には送信されません。文字だけなので容量はごくわずか（1回最大500文字）で、携帯に負担をかけにくい仕組みです。
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // プレビュー環境（iframe等）でも例外で処理が止まらないよう、メモリ上の予備領域も用意する
+      const memoryStorage = {};
+
+      function safeGetItem(key, fallback) {
+        try {
+          if (window && window.localStorage) {
+            const val = window.localStorage.getItem(key);
+            if (val !== null && val !== undefined) {
+              return val;
+            }
+          }
+        } catch (err) {
+          // ストレージアクセス制限時はメモリ領域へフォールバック
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key)
+          ? memoryStorage[key]
+          : fallback;
+      }
+
+      function safeSetItem(key, value) {
+        const strVal = String(value);
+        memoryStorage[key] = strVal;
+        try {
+          if (window && window.localStorage) {
+            window.localStorage.setItem(key, strVal);
+          }
+          return true;
+        } catch (err) {
+          return true;
+        }
+      }
+
+      // 体重管理ロジック（初期68.0kg、目標65.0kg）
+      const startWeight = 68.0;
+      const targetWeight = 65.0;
+      let currentWeight = parseFloat(safeGetItem('sukoyaka_weight_v1', String(startWeight)));
+      if (isNaN(currentWeight)) {
+        currentWeight = startWeight;
+      }
+
+      const weightValueEl = document.getElementById('weightValue');
+      const goalStatusEl = document.getElementById('goalStatus');
+      const progressBarEl = document.getElementById('progressBar');
+      const weightSavedMsg = document.getElementById('weightSavedMsg');
+
+      function renderWeight() {
+        const rounded = Math.round(currentWeight * 10) / 10;
+        currentWeight = rounded;
+        if (weightValueEl) {
+          weightValueEl.textContent = rounded.toFixed(1) + ' kg';
+        }
+
+        const diff = Math.round((rounded - targetWeight) * 10) / 10;
+        if (goalStatusEl) {
+          if (diff <= 0) {
+            goalStatusEl.textContent = '🎉 目標65.0kgを達成しています！この調子で維持しましょう。';
+          } else {
+            goalStatusEl.textContent = '目標65.0kgまで あと ' + diff.toFixed(1) + ' kg';
+          }
+        }
+
+        const totalToLose = startWeight - targetWeight;
+        const lostSoFar = startWeight - rounded;
+        const pct = Math.max(0, Math.min(100, (lostSoFar / totalToLose) * 100));
+        if (progressBarEl) {
+          progressBarEl.style.width = pct.toFixed(0) + '%';
+        }
+      }
+
+      function adjustWeight(delta) {
+        currentWeight = Math.max(30.0, Math.min(150.0, currentWeight + delta));
+        renderWeight();
+      }
+
+      // Androidのタッチ環境で短時間に二重発火した際も意図せず大きくズレないよう軽くガードする
+      let lastWeightTapTime = 0;
+      function handleWeightAdjustTap(delta) {
+        const now = Date.now();
+        if (now - lastWeightTapTime < 140) {
+          return;
+        }
+        lastWeightTapTime = now;
+        adjustWeight(delta);
+      }
+
+      function saveWeight() {
+        safeSetItem('sukoyaka_weight_v1', currentWeight.toFixed(1));
+        if (weightSavedMsg) {
+          weightSavedMsg.style.display = 'block';
+          setTimeout(function () {
+            weightSavedMsg.style.display = 'none';
+          }, 2500);
+        }
+      }
+
+      renderWeight();
+
+      // 日課チェックリスト
+      const defaultTasks = [
+        { id: 'wash', label: '帰宅後の手洗い・うがいをする（風邪予防）', done: false },
+        { id: 'walk', label: 'ストレッチや軽い散歩で体を動かす', done: false },
+        { id: 'eye', label: 'まぶたの体操・目の休憩をする', done: false },
+        { id: 'snack', label: 'おやつは目安量を守って楽しむ（腎臓ケア）', done: false },
+        { id: 'pace', label: '一口ごとに箸を置いてゆっくり噛む（早食い対策）', done: false },
+        { id: 'diary', label: '今日のひとこと日記を書く（記憶力ケア）', done: false }
+      ];
+
+      let tasks = defaultTasks.map(function (t) {
+        return { id: t.id, label: t.label, done: t.done };
+      });
+
+      try {
+        const savedTasks = JSON.parse(safeGetItem('sukoyaka_tasks_v1', 'null'));
+        if (Array.isArray(savedTasks) && savedTasks.length > 0) {
+          tasks = defaultTasks.map(function (def) {
+            const found = savedTasks.find(function (item) {
+              return item && item.id === def.id;
+            });
+            return {
+              id: def.id,
+              label: def.label,
+              done: found ? Boolean(found.done) : false
+            };
+          });
+        }
+      } catch (err) {
+        // 保存データが壊れている場合は初期状態を使用
+      }
+
+      const checklistContainer = document.getElementById('checklistContainer');
+
+      function renderChecklist() {
+        if (!checklistContainer) return;
+        checklistContainer.innerHTML = '';
+        tasks.forEach(function (task, index) {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'check-item' + (task.done ? ' done' : '');
+          itemDiv.setAttribute('role', 'button');
+          itemDiv.setAttribute('tabindex', '0');
+          itemDiv.setAttribute('data-task-index', String(index));
+
+          const markSpan = document.createElement('span');
+          markSpan.className = 'check-mark';
+          markSpan.textContent = task.done ? '✅' : '⬜';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'check-label';
+          labelSpan.textContent = task.label;
+
+          itemDiv.appendChild(markSpan);
+          itemDiv.appendChild(labelSpan);
+          checklistContainer.appendChild(itemDiv);
+        });
+      }
+
+      function toggleTaskAtIndex(index) {
+        if (index < 0 || index >= tasks.length) return;
+        tasks[index].done = !tasks[index].done;
+        safeSetItem('sukoyaka_tasks_v1', JSON.stringify(tasks));
+        renderChecklist();
+      }
+
+      let lastTaskTapTime = 0;
+      let lastTaskTapIndex = -1;
+      function handleTaskTap(index) {
+        const now = Date.now();
+        if (index === lastTaskTapIndex && now - lastTaskTapTime < 220) {
+          return;
+        }
+        lastTaskTapTime = now;
+        lastTaskTapIndex = index;
+        toggleTaskAtIndex(index);
+      }
+
+      renderChecklist();
+
+      // まぶた体操10秒タイマー
+      let eyeSeconds = 10;
+      let eyeInterval = null;
+
+      const eyeTimerDisplay = document.getElementById('eyeTimerDisplay');
+      const eyeTimerGuide = document.getElementById('eyeTimerGuide');
+
+      function stopEyeTimer() {
+        if (eyeInterval !== null) {
+          clearInterval(eyeInterval);
+          eyeInterval = null;
+        }
+      }
+
+      function startEyeTimer() {
+        stopEyeTimer();
+        eyeSeconds = 10;
+        if (eyeTimerDisplay) {
+          eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
+        }
+        if (eyeTimerGuide) {
+          eyeTimerGuide.textContent = 'おでこを動かさず、まぶたをゆっくり開閉してみましょう！';
+        }
+
+        eyeInterval = setInterval(function () {
+          eyeSeconds -= 1;
+          if (eyeSeconds > 0) {
+            if (eyeTimerDisplay) {
+              eyeTimerDisplay.textContent = eyeSeconds + ' 秒';
+            }
+          } else {
+            stopEyeTimer();
+            if (eyeTimerDisplay) {
+              eyeTimerDisplay.textContent = '完了！';
+            }
+            if (eyeTimerGuide) {
+              eyeTimerGuide.textContent = 'おつかれさまでした。目を閉じて数秒休ませましょう。';
+            }
+          }
+        }, 1000);
+      }
+
+      function resetEyeTimer() {
+        stopEyeTimer();
+        eyeSeconds = 10;
+        if (eyeTimerDisplay) {
+          eyeTimerDisplay.textContent = '10 秒';
+        }
+        if (eyeTimerGuide) {
+          eyeTimerGuide.textContent = 'おでこに指を軽く当てて動かないようにし、まぶたの力だけで目を大きく開けたり閉じたりします。';
+        }
+      }
+
+      // ひとこと日記
+      const diaryTextarea = document.getElementById('diaryTextarea');
+      const diaryCount = document.getElementById('diaryCount');
+      const diarySavedTime = document.getElementById('diarySavedTime');
+      const diarySavedMsg = document.getElementById('diarySavedMsg');
+
+      const savedDiaryText = safeGetItem('sukoyaka_diary_text_v1', '');
+      const savedDiaryDate = safeGetItem('sukoyaka_diary_date_v1', '');
+
+      if (diaryTextarea) {
+        diaryTextarea.value = savedDiaryText;
+      }
+      if (diarySavedTime && savedDiaryDate) {
+        diarySavedTime.textContent = '最終保存：' + savedDiaryDate;
+      }
+
+      function updateDiaryCount() {
+        if (!diaryTextarea || !diaryCount) return;
+        const len = diaryTextarea.value.length;
+        diaryCount.textContent = len + ' / 500 文字';
+      }
+
+      if (diaryTextarea) {
+        diaryTextarea.addEventListener('input', updateDiaryCount);
+      }
+      updateDiaryCount();
+
+      function saveDiary() {
+        if (!diaryTextarea) return;
+        const text = diaryTextarea.value.slice(0, 500);
+        diaryTextarea.value = text;
+        updateDiaryCount();
+
+        const now = new Date();
+        const stamp =
+          now.getFullYear() +
+          '/' +
+          String(now.getMonth() + 1).padStart(2, '0') +
+          '/' +
+          String(now.getDate()).padStart(2, '0') +
+          ' ' +
+          String(now.getHours()).padStart(2, '0') +
+          ':' +
+          String(now.getMinutes()).padStart(2, '0');
+
+        safeSetItem('sukoyaka_diary_text_v1', text);
+        safeSetItem('sukoyaka_diary_date_v1', stamp);
+        if (diarySavedTime) {
+          diarySavedTime.textContent = '最終保存：' + stamp;
+        }
+
+        if (diarySavedMsg) {
+          diarySavedMsg.style.display = 'block';
+          setTimeout(function () {
+            diarySavedMsg.style.display = 'none';
+          }, 2500);
+        }
+      }
+
+      function clearDiary() {
+        if (diaryTextarea) {
+          diaryTextarea.value = '';
+        }
+        updateDiaryCount();
+        safeSetItem('sukoyaka_diary_text_v1', '');
+        if (diarySavedTime) {
+          diarySavedTime.textContent = '書き直し中です（まだ保存されていません）';
+        }
+      }
+
+      function switchTab(targetTab) {
+        if (!targetTab) return;
+        const allTabBtns = document.querySelectorAll('.nav-btn');
+        const allPanels = document.querySelectorAll('.section-panel');
+
+        allTabBtns.forEach(function (b) {
+          if (b.getAttribute('data-tab') === targetTab) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+
+        allPanels.forEach(function (panel) {
+          if (panel.id === 'tab-' + targetTab) {
+            panel.classList.add('active');
+          } else {
+            panel.classList.remove('active');
+          }
+        });
+      }
+
+      // ドキュメント全体でクリック/タップを受け取り、各ボタンや日課項目へ確実に振り分ける
+      document.addEventListener('click', function (event) {
+        const target = event.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        const tabBtn = target.closest('.nav-btn');
+        if (tabBtn) {
+          switchTab(tabBtn.getAttribute('data-tab'));
+          return;
+        }
+
+        const checkItem = target.closest('.check-item[data-task-index]');
+        if (checkItem) {
+          const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
+          handleTaskTap(idx);
+          return;
+        }
+
+        const actionBtn = target.closest('button');
+        if (!actionBtn) return;
+
+        switch (actionBtn.id) {
+          case 'minusWeightBtn':
+            handleWeightAdjustTap(-0.1);
+            break;
+          case 'plusWeightBtn':
+            handleWeightAdjustTap(0.1);
+            break;
+          case 'saveWeightBtn':
+            saveWeight();
+            break;
+          case 'startEyeTimerBtn':
+            startEyeTimer();
+            break;
+          case 'resetEyeTimerBtn':
+            resetEyeTimer();
+            break;
+          case 'saveDiaryBtn':
+            saveDiary();
+            break;
+          case 'clearDiaryBtn':
+            clearDiary();
+            break;
+          default:
+            break;
+        }
+      });
+
+      // キーボード操作（Enter / Space）にも対応
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const target = event.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        const checkItem = target.closest('.check-item[data-task-index]');
+        if (checkItem) {
+          event.preventDefault();
+          const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
+          toggleTaskAtIndex(idx);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
