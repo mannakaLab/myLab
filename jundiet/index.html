@@ -501,6 +501,56 @@
   </div>
 
   <script>
+    // 最優先：途中で他の処理にエラーが出てもタブ切り替えとボタン操作が止まらないよう最初に登録する
+    window.__sukoyakaActions = window.__sukoyakaActions || {
+      switchTab: function (targetTab) {
+        if (!targetTab) return;
+        var allTabBtns = document.querySelectorAll('.nav-btn');
+        var allPanels = document.querySelectorAll('.section-panel');
+
+        for (var i = 0; i < allTabBtns.length; i++) {
+          var b = allTabBtns[i];
+          if (b.getAttribute('data-tab') === targetTab) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        }
+
+        for (var j = 0; j < allPanels.length; j++) {
+          var panel = allPanels[j];
+          if (panel.id === 'tab-' + targetTab) {
+            panel.classList.add('active');
+          } else {
+            panel.classList.remove('active');
+          }
+        }
+      },
+      handleAction: function (id, checkItemEl) {
+        return false;
+      }
+    };
+
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      while (target && target !== document) {
+        if (target.classList && target.classList.contains('nav-btn')) {
+          var tabName = target.getAttribute('data-tab');
+          window.__sukoyakaActions.switchTab(tabName);
+          return;
+        }
+        if (target.classList && target.classList.contains('check-item')) {
+          window.__sukoyakaActions.handleAction('toggle-task', target);
+          return;
+        }
+        if (target.tagName === 'BUTTON' && target.id) {
+          window.__sukoyakaActions.handleAction(target.id, target);
+          return;
+        }
+        target = target.parentNode;
+      }
+    });
+
     (function () {
       // プレビュー環境（iframe等）でも例外で処理が止まらないよう、メモリ上の予備領域も用意する
       const memoryStorage = {};
@@ -802,74 +852,47 @@
       }
 
       function switchTab(targetTab) {
-        if (!targetTab) return;
-        const allTabBtns = document.querySelectorAll('.nav-btn');
-        const allPanels = document.querySelectorAll('.section-panel');
-
-        allTabBtns.forEach(function (b) {
-          if (b.getAttribute('data-tab') === targetTab) {
-            b.classList.add('active');
-          } else {
-            b.classList.remove('active');
-          }
-        });
-
-        allPanels.forEach(function (panel) {
-          if (panel.id === 'tab-' + targetTab) {
-            panel.classList.add('active');
-          } else {
-            panel.classList.remove('active');
-          }
-        });
+        if (window.__sukoyakaActions && typeof window.__sukoyakaActions.switchTab === 'function') {
+          window.__sukoyakaActions.switchTab(targetTab);
+        }
       }
 
-      // ドキュメント全体でクリック/タップを受け取り、各ボタンや日課項目へ確実に振り分ける
-      document.addEventListener('click', function (event) {
-        const target = event.target;
-        if (!target || typeof target.closest !== 'function') return;
-
-        const tabBtn = target.closest('.nav-btn');
-        if (tabBtn) {
-          switchTab(tabBtn.getAttribute('data-tab'));
-          return;
+      window.__sukoyakaActions.handleAction = function (actionKey, el) {
+        if (actionKey === 'toggle-task' && el) {
+          var idxAttr = el.getAttribute('data-task-index');
+          var idx = parseInt(idxAttr, 10);
+          if (!isNaN(idx)) {
+            handleTaskTap(idx);
+          }
+          return true;
         }
 
-        const checkItem = target.closest('.check-item[data-task-index]');
-        if (checkItem) {
-          const idx = parseInt(checkItem.getAttribute('data-task-index'), 10);
-          handleTaskTap(idx);
-          return;
-        }
-
-        const actionBtn = target.closest('button');
-        if (!actionBtn) return;
-
-        switch (actionBtn.id) {
+        switch (actionKey) {
           case 'minusWeightBtn':
             handleWeightAdjustTap(-0.1);
-            break;
+            return true;
           case 'plusWeightBtn':
             handleWeightAdjustTap(0.1);
-            break;
+            return true;
           case 'saveWeightBtn':
             saveWeight();
-            break;
+            return true;
           case 'startEyeTimerBtn':
             startEyeTimer();
-            break;
+            return true;
           case 'resetEyeTimerBtn':
             resetEyeTimer();
-            break;
+            return true;
           case 'saveDiaryBtn':
             saveDiary();
-            break;
+            return true;
           case 'clearDiaryBtn':
             clearDiary();
-            break;
+            return true;
           default:
-            break;
+            return false;
         }
-      });
+      };
 
       // キーボード操作（Enter / Space）にも対応
       document.addEventListener('keydown', function (event) {
