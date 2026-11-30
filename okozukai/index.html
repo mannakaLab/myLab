@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+   <title>おこづかい・コントロール大作戦！</title>
+   <!-- Tailwind CSS -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <!-- Google Fonts: M PLUS Rounded 1c -->
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+   <!-- Font Awesome -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <style>
+       body {
+           font-family: 'M PLUS Rounded 1c', sans-serif;
+           background-color: #f0f4f8;
+           color: #1e293b;
+           -webkit-tap-highlight-color: transparent;
+       }
+       .roblox-gradient {
+           background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #06b6d4 100%);
+       }
+       .card-shadow {
+           box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.08);
+       }
+       .btn-bounce {
+           transition: transform 0.1s ease;
+           cursor: pointer;
+           touch-action: manipulation;
+       }
+       .btn-bounce:active {
+           transform: scale(0.96);
+       }
+       /* トースト通知アニメーション */
+       @keyframes slideUp {
+           from { transform: translate(-50%, 100%); opacity: 0; }
+           to { transform: translate(-50%, 0); opacity: 1; }
+       }
+       .toast-enter {
+           animation: slideUp 0.3s ease forwards;
+       }
+   </style>
+</head>
+<body class="min-h-screen pb-24 select-none">
+
+   <!-- ヘッダー -->
+   <header class="roblox-gradient text-white p-4 rounded-b-3xl shadow-lg sticky top-0 z-20">
+       <div class="max-w-md mx-auto flex justify-between items-center">
+           <div onclick="showScreen('homeScreen')" class="flex items-center space-x-2 cursor-pointer">
+               <div class="bg-white/20 p-2 rounded-xl">
+                   <i class="fa-solid fa-cube text-2xl"></i>
+               </div>
+               <div>
+                   <h1 class="text-lg font-extrabold tracking-tight leading-tight">おこづかい大作戦</h1>
+                   <p class="text-xs text-blue-100">かしこいプレイヤーになろう！</p>
+               </div>
+           </div>
+           <!-- ランクバッジ -->
+           <div id="rankBadge" class="bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-2xl border border-white/30 text-right">
+               <div class="text-[10px] text-blue-100 font-bold">現在のランク</div>
+               <div id="rankName" class="text-sm font-extrabold text-yellow-300">ビギナー</div>
+           </div>
+       </div>
+   </header>
+
+   <!-- メインコンテンツ（ホーム画面） -->
+   <main id="homeScreen" class="max-w-md mx-auto p-4 space-y-5">
+
+       <!-- 月変わり自動リセットお知らせバナー -->
+       <div id="monthResetBanner" class="hidden bg-gradient-to-r from-indigo-600 to-blue-600 text-white p-4 rounded-2xl shadow-md border border-blue-300/40">
+           <div class="flex items-start justify-between space-x-2">
+               <div class="flex items-start space-x-2.5">
+                   <div class="bg-white/20 p-2 rounded-xl mt-0.5">
+                       <i class="fa-solid fa-bell text-yellow-300 text-sm"></i>
+                   </div>
+                   <div>
+                       <div class="text-xs font-extrabold text-yellow-200">新しい月になったよ！</div>
+                       <p id="monthResetBannerText" class="text-xs font-bold text-white mt-0.5 leading-relaxed">
+                           今月のRoblox課金リミットが自動でリセットされたよ！
+                       </p>
+                   </div>
+               </div>
+               <button type="button" onclick="dismissMonthResetBanner()" class="bg-white/20 active:bg-white/30 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg btn-bounce shrink-0">
+                   OK
+               </button>
+           </div>
+       </div>
+
+       <!-- アクションボタン（もらった / つかう） -->
+       <div class="grid grid-cols-2 gap-3">
+           <button type="button" onclick="openIncomeModal()" class="btn-bounce bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 px-3 rounded-2xl shadow-md flex flex-col items-center justify-center space-y-1">
+               <i class="fa-solid fa-sack-dollar text-2xl text-yellow-300"></i>
+               <span class="text-sm">おこづかいもらった！</span>
+           </button>
+           <button type="button" onclick="openSpendModal()" class="btn-bounce bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-4 px-3 rounded-2xl shadow-md flex flex-col items-center justify-center space-y-1">
+               <i class="fa-solid fa-gamepad text-2xl text-white"></i>
+               <span class="text-sm">お金をつかう</span>
+           </button>
+       </div>
+
+       <!-- 1. おさいふ残高カード（シンプル1つ） -->
+       <section class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+           <div class="flex justify-between items-center mb-3">
+               <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">いまおさいふにあるお金</span>
+               <button type="button" onclick="openSettingsModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-full flex items-center space-x-1 btn-bounce">
+                   <i class="fa-solid fa-gear"></i>
+                   <span>ルール設定</span>
+               </button>
+           </div>
+
+           <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-2xl border border-blue-200 text-center">
+               <div class="flex items-center justify-center space-x-2 text-blue-700 font-bold text-sm mb-1">
+                   <i class="fa-solid fa-wallet text-lg"></i>
+                   <span>おさいふのぜんぶの残高</span>
+               </div>
+               <div class="text-4xl font-extrabold text-slate-800 my-1">¥<span id="totalBalance">0</span></div>
+               <div class="text-xs text-slate-500 mt-2">
+                   ※もらったお金はぜんぶここに入るよ！
+               </div>
+           </div>
+       </section>
+
+       <!-- 2. 今月のRoblox課金リミットメーター -->
+       <section class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+           <div class="flex justify-between items-center mb-2">
+               <h2 class="text-sm font-extrabold text-slate-700 flex items-center space-x-1.5">
+                   <i class="fa-solid fa-shield-halved text-rose-500"></i>
+                   <span>今月のRoblox課金リミット</span>
+               </h2>
+               <span class="text-xs font-bold text-slate-500">
+                   あと <span id="monthlyRemaining" class="text-rose-600 font-extrabold text-sm">0</span>円 つかえる
+               </span>
+           </div>
+           <!-- プログレスバー -->
+           <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden p-0.5 border border-slate-200">
+               <div id="monthlyProgressBar" class="bg-gradient-to-r from-emerald-400 to-blue-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+           </div>
+           <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-bold">
+               <span>つかった額: ¥<span id="monthlySpentDisplay">0</span></span>
+               <span>1ヶ月の上限: ¥<span id="monthlyLimitDisplay">2,000</span></span>
+           </div>
+           <p class="text-[11px] text-slate-500 mt-2 bg-slate-50 p-2 rounded-xl">
+               💡 おさいふにお金がたくさんあっても、1ヶ月に課金できるのは上限まで！残りのお金は未来の自分のためにとっておこう。
+           </p>
+       </section>
+
+       <!-- 3. ちょきん目標カード -->
+       <section class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-5 card-shadow border border-amber-200/80">
+           <div class="flex justify-between items-start mb-2">
+               <div>
+                   <span class="text-[11px] font-extrabold text-amber-600 bg-amber-200/60 px-2.5 py-0.5 rounded-full">
+                       <i class="fa-solid fa-trophy mr-1"></i>ちょきん目標ミッション
+                   </span>
+                   <h3 id="goalTitleDisplay" class="text-base font-extrabold text-slate-800 mt-1.5">新しいゲームソフト</h3>
+               </div>
+               <button type="button" onclick="openGoalModal()" class="text-xs bg-white text-amber-700 font-bold px-2.5 py-1 rounded-xl border border-amber-200 shadow-sm btn-bounce">
+                   目標をかえる
+               </button>
+           </div>
+
+           <div class="mt-3">
+               <div class="flex justify-between text-xs font-extrabold mb-1">
+                   <span class="text-amber-800">達成度 <span id="goalPercent">0</span>%</span>
+                   <span class="text-slate-600">¥<span id="goalCurrent">0</span> / ¥<span id="goalTargetDisplay">5,000</span></span>
+               </div>
+               <div class="w-full bg-white rounded-full h-3.5 overflow-hidden border border-amber-200">
+                   <div id="goalProgressBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+               </div>
+           </div>
+       </section>
+
+       <!-- 4. おこづかい履歴 -->
+       <section class="bg-white rounded-3xl p-5 card-shadow border border-slate-100">
+           <div class="flex justify-between items-center mb-3">
+               <h2 class="text-sm font-extrabold text-slate-700 flex items-center space-x-1.5">
+                   <i class="fa-solid fa-clock-rotate-left text-blue-500"></i>
+                   <span>さいきんのきろく</span>
+               </h2>
+               <button type="button" onclick="resetMonthModal()" class="text-[11px] text-slate-400 hover:text-slate-600 underline">
+                   今月の課金額をリセット
+               </button>
+           </div>
+           <div id="historyList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+               <!-- JSで履歴を生成 -->
+           </div>
+       </section>
+
+   </main>
+
+   <!-- ========================================== -->
+   <!-- 画面切り替え方式（iOSのタップズレ防止） -->
+   <!-- ========================================== -->
+
+   <!-- 画面1: おこづかいをもらった！ -->
+   <div id="incomeModal" class="hidden max-w-md mx-auto p-4">
+       <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-200">
+           <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+               <h3 class="text-lg font-extrabold text-slate-800 flex items-center space-x-2">
+                   <i class="fa-solid fa-sack-dollar text-blue-500"></i>
+                   <span>おこづかいGET！</span>
+               </h3>
+               <button type="button" onclick="closeModal('incomeModal')" class="bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl btn-bounce">
+                   ← もどる
+               </button>
+           </div>
+
+           <div class="space-y-4">
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1">いくらもらった？（円）</label>
+                   <input type="number" id="incomeAmount" inputmode="numeric" placeholder="例: 4000" class="w-full text-2xl font-extrabold p-3.5 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none">
+                   <!-- クイック金額ボタン -->
+                   <div class="grid grid-cols-3 gap-2 mt-2">
+                       <button type="button" onclick="setIncome(500)" class="bg-slate-100 active:bg-blue-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs btn-bounce">+500円</button>
+                       <button type="button" onclick="setIncome(1000)" class="bg-slate-100 active:bg-blue-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs btn-bounce">+1,000円</button>
+                       <button type="button" onclick="setIncome(3000)" class="bg-slate-100 active:bg-blue-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs btn-bounce">+3,000円</button>
+                   </div>
+               </div>
+
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1.5">だれから？（ボタンをえらんでね）</label>
+                   <!-- ワンタップ選択ボタンエリア -->
+                   <div id="giverButtonsContainer" class="flex flex-wrap gap-2 mb-2">
+                       <!-- JSでボタンを生成 -->
+                   </div>
+                   <input type="text" id="incomeMemo" placeholder="そのほか（自由に入力もできるよ）" class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:outline-none bg-slate-50">
+               </div>
+
+               <button type="button" onclick="addIncome()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-extrabold py-4 rounded-2xl shadow-lg btn-bounce text-base">
+                   おさいふに入れる！
+               </button>
+               <button type="button" onclick="closeModal('incomeModal')" class="w-full bg-slate-100 active:bg-slate-200 text-slate-600 font-bold py-3 rounded-2xl text-xs btn-bounce">
+                   キャンセルしてホームにもどる
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <!-- 画面2: お金をつかう -->
+   <div id="spendModal" class="hidden max-w-md mx-auto p-4">
+       <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-200">
+           <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+               <h3 class="text-lg font-extrabold text-slate-800 flex items-center space-x-2">
+                   <i class="fa-solid fa-gamepad text-rose-500"></i>
+                   <span>お金をつかう</span>
+               </h3>
+               <button type="button" onclick="closeModal('spendModal')" class="bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl btn-bounce">
+                   ← もどる
+               </button>
+           </div>
+
+           <div class="space-y-4">
+               <!-- 何につかうか選択 -->
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1.5">なににつかう？</label>
+                   <div class="grid grid-cols-2 gap-2">
+                       <button type="button" id="btnCatGame" onclick="selectSpendCategory('game')" class="p-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-extrabold text-xs flex flex-col items-center space-y-1 btn-bounce">
+                           <i class="fa-solid fa-cube text-xl"></i>
+                           <span>Robloxに課金する</span>
+                       </button>
+                       <button type="button" id="btnCatFree" onclick="selectSpendCategory('free')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-extrabold text-xs flex flex-col items-center space-y-1 btn-bounce">
+                           <i class="fa-solid fa-ice-cream text-xl"></i>
+                           <span>おやつ・おもちゃ等</span>
+                       </button>
+                   </div>
+               </div>
+
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1">いくらつかう？（円）</label>
+                   <input type="number" id="spendAmount" inputmode="numeric" placeholder="例: 800" class="w-full text-2xl font-extrabold p-3.5 rounded-2xl border-2 border-slate-200 focus:border-rose-500 focus:outline-none">
+                   <!-- クイック金額ボタン -->
+                   <div class="grid grid-cols-3 gap-2 mt-2">
+                       <button type="button" onclick="setSpend(100)" class="bg-slate-100 active:bg-rose-100 text-slate-700 font-bold py-2 rounded-xl text-xs btn-bounce">+100円</button>
+                       <button type="button" onclick="setSpend(500)" class="bg-slate-100 active:bg-rose-100 text-slate-700 font-bold py-2 rounded-xl text-xs btn-bounce">+500円</button>
+                       <button type="button" onclick="setSpend(1000)" class="bg-slate-100 active:bg-rose-100 text-slate-700 font-bold py-2 rounded-xl text-xs btn-bounce">+1,000円</button>
+                   </div>
+               </div>
+
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1.5">なにを買う？（ボタンをえらんでね）</label>
+                   <!-- ワンタップ選択ボタンエリア -->
+                   <div id="spendItemsContainer" class="flex flex-wrap gap-2 mb-2">
+                       <!-- JSでボタンを生成 -->
+                   </div>
+                   <input type="text" id="spendMemo" placeholder="そのほか（自由に入力もできるよ）" class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:border-rose-500 focus:outline-none bg-slate-50">
+               </div>
+
+               <!-- 課金時の「ちょっと待った！」チェックリスト -->
+               <div id="robloxCheckSection" class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
+                   <div class="text-xs font-extrabold text-amber-800 flex items-center space-x-1">
+                       <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                       <span>課金するまえの「3つのやくそく」</span>
+                   </div>
+                   <label class="flex items-start space-x-2 text-xs text-slate-700 cursor-pointer py-0.5">
+                       <input type="checkbox" id="chk1" class="mt-0.5 w-4 h-4 rounded text-rose-500 focus:ring-0">
+                       <span>1ヶ月後もそのアイテムで遊んでいると思う？</span>
+                   </label>
+                   <label class="flex items-start space-x-2 text-xs text-slate-700 cursor-pointer py-0.5">
+                       <input type="checkbox" id="chk2" class="mt-0.5 w-4 h-4 rounded text-rose-500 focus:ring-0">
+                       <span>本当はほかに欲しい現実のもの（ゲームソフト等）はない？</span>
+                   </label>
+                   <label class="flex items-start space-x-2 text-xs text-slate-700 cursor-pointer py-0.5">
+                       <input type="checkbox" id="chk3" class="mt-0.5 w-4 h-4 rounded text-rose-500 focus:ring-0">
+                       <span>おうちの人に「課金するよ」と伝えた？</span>
+                   </label>
+               </div>
+
+               <button type="button" onclick="processSpend()" class="w-full bg-rose-500 active:bg-rose-600 text-white font-extrabold py-4 rounded-2xl shadow-lg btn-bounce text-base">
+                   つかう決定！
+               </button>
+               <button type="button" onclick="closeModal('spendModal')" class="w-full bg-slate-100 active:bg-slate-200 text-slate-600 font-bold py-3 rounded-2xl text-xs btn-bounce">
+                   キャンセルしてホームにもどる
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <!-- 画面3: 目標設定 -->
+   <div id="goalModal" class="hidden max-w-md mx-auto p-4">
+       <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-200">
+           <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+               <h3 class="text-lg font-extrabold text-slate-800 flex items-center space-x-2">
+                   <i class="fa-solid fa-trophy text-amber-500"></i>
+                   <span>ちょきん目標をきめる</span>
+               </h3>
+               <button type="button" onclick="closeModal('goalModal')" class="bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl btn-bounce">
+                   ← もどる
+               </button>
+           </div>
+
+           <div class="space-y-4">
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1">ほしいもの・目標</label>
+                   <input type="text" id="inputGoalTitle" placeholder="例: Switchの新しいソフト、レゴ" class="w-full text-sm font-bold p-3.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:outline-none">
+               </div>
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1">目標の金額（円）</label>
+                   <input type="number" id="inputGoalAmount" inputmode="numeric" placeholder="例: 6000" class="w-full text-xl font-extrabold p-3.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:outline-none">
+               </div>
+               <button type="button" onclick="saveGoal()" class="w-full bg-amber-500 active:bg-amber-600 text-white font-extrabold py-4 rounded-2xl shadow-lg btn-bounce text-base">
+                   目標をセットする！
+               </button>
+               <button type="button" onclick="closeModal('goalModal')" class="w-full bg-slate-100 active:bg-slate-200 text-slate-600 font-bold py-3 rounded-2xl text-xs btn-bounce">
+                   キャンセルしてホームにもどる
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <!-- 画面4: 親子ルール設定 -->
+   <div id="settingsModal" class="hidden max-w-md mx-auto p-4">
+       <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-200">
+           <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+               <h3 class="text-lg font-extrabold text-slate-800 flex items-center space-x-2">
+                   <i class="fa-solid fa-gear text-slate-600"></i>
+                   <span>おうちのルール設定</span>
+               </h3>
+               <button type="button" onclick="closeModal('settingsModal')" class="bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl btn-bounce">
+                   ← もどる
+               </button>
+           </div>
+
+           <div class="space-y-4">
+               <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">
+                   親子で話し合って「1ヶ月の課金上限」や「よくもらう人」を設定しましょう。
+               </p>
+
+               <div>
+                   <label class="block text-xs font-bold text-slate-600 mb-1">1ヶ月のRoblox課金上限（円）</label>
+                   <input type="number" id="inputMonthlyLimit" inputmode="numeric" class="w-full text-xl font-extrabold p-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:outline-none">
+                   <p class="text-[11px] text-slate-400 mt-1">※おさいふにたくさんお金があっても、1ヶ月に課金できる金額にストップをかけられます。</p>
+               </div>
+
+               <!-- 「だれから？」ボタンの登録・削除エリア -->
+               <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+                   <label class="block text-xs font-bold text-slate-700">
+                       <i class="fa-solid fa-users text-blue-500 mr-1"></i>「だれから？」ボタンの登録
+                   </label>
+                   <p class="text-[11px] text-slate-500">よくおこづかいをくれる人を登録しておくと、ボタンで簡単に選べます。</p>
+
+                   <!-- 登録済みリスト -->
+                   <div id="giversSettingsList" class="flex flex-wrap gap-1.5">
+                       <!-- JSで生成 -->
+                   </div>
+
+                   <!-- 新規追加フォーム -->
+                   <div class="flex space-x-2 pt-1">
+                       <input type="text" id="newGiverInput" placeholder="例: おじいちゃん" class="flex-1 text-sm p-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:outline-none bg-white">
+                       <button type="button" onclick="addNewGiver()" class="bg-blue-600 active:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs btn-bounce">
+                           追加
+                       </button>
+                   </div>
+               </div>
+
+               <!-- 「なにを買う？」ボタンの登録・削除エリア -->
+               <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+                   <label class="block text-xs font-bold text-slate-700">
+                       <i class="fa-solid fa-bag-shopping text-emerald-500 mr-1"></i>「なにを買う？（おやつ・おもちゃ等）」の登録
+                   </label>
+                   <p class="text-[11px] text-slate-500">よく買うものを登録しておくと、ボタンで簡単に選べます。</p>
+
+                   <!-- 登録済みリスト -->
+                   <div id="freeItemsSettingsList" class="flex flex-wrap gap-1.5">
+                       <!-- JSで生成 -->
+                   </div>
+
+                   <!-- 新規追加フォーム -->
+                   <div class="flex space-x-2 pt-1">
+                       <input type="text" id="newFreeItemInput" placeholder="例: ポケモンカード" class="flex-1 text-sm p-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:outline-none bg-white">
+                       <button type="button" onclick="addNewFreeItem()" class="bg-emerald-600 active:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs btn-bounce">
+                           追加
+                       </button>
+                   </div>
+               </div>
+
+               <button type="button" onclick="saveSettings()" class="w-full bg-slate-800 active:bg-slate-900 text-white font-extrabold py-4 rounded-2xl shadow-lg btn-bounce text-base">
+                   設定を保存する
+               </button>
+               <button type="button" onclick="closeModal('settingsModal')" class="w-full bg-slate-100 active:bg-slate-200 text-slate-600 font-bold py-3 rounded-2xl text-xs btn-bounce">
+                   保存せずにホームにもどる
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <!-- リセット確認用（画面切り替え） -->
+   <div id="resetModal" class="hidden max-w-md mx-auto p-4">
+       <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-200 text-center space-y-4">
+           <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-xl">
+               <i class="fa-solid fa-calendar-check"></i>
+           </div>
+           <h3 class="text-base font-extrabold text-slate-800">新しい月になりましたか？</h3>
+           <p class="text-xs text-slate-600 leading-relaxed">
+               「今月つかった課金額」を 0円 にリセットして、今月分の課金リミットを復活させます。（おさいふの残高はそのまま残ります）
+           </p>
+           <div class="grid grid-cols-2 gap-2 pt-2">
+               <button type="button" onclick="closeModal('resetModal')" class="bg-slate-100 text-slate-600 font-bold py-3 rounded-xl text-xs btn-bounce">
+                   キャンセル
+               </button>
+               <button type="button" onclick="confirmResetMonth()" class="bg-blue-600 text-white font-bold py-3 rounded-xl text-xs btn-bounce">
+                   リセットする！
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <!-- トーストメッセージ（alertの代わり） -->
+   <div id="toast" class="hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center space-x-2 whitespace-nowrap">
+       <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+       <span id="toastMsg">メッセージ</span>
+   </div>
+
+   <!-- JavaScript ロジック -->
+   <script>
+       // 現在の年月（例: "2026-11"）を取得
+       function getCurrentYearMonth() {
+           const now = new Date();
+           const year = now.getFullYear();
+           const month = String(now.getMonth() + 1).padStart(2, '0');
+           return `${year}-${month}`;
+       }
+
+       // 初期データ構造（シンプルなおさいふ1つ管理）
+       let appState = {
+           balance: 0,
+           monthlyLimit: 2000,
+           monthlySpent: 0,
+           lastActiveMonth: getCurrentYearMonth(),
+           goalTitle: '新しいゲームソフト',
+           goalTarget: 5000,
+           givers: ['おじいちゃん・おばあちゃん', 'パパ・ママ', 'おてつだい', 'おとしだま・お祝い'],
+           gameItems: ['Robuxを買う', 'ゲームパス', 'アバターの服・アイテム', 'VIPサーバー'],
+           freeItems: ['おやつ・ジュース', 'カード・ガチャガチャ', 'マンガ・本', 'おもちゃ・ゲーム'],
+           history: []
+       };
+
+       let currentSpendCategory = 'game';
+       let selectedGiver = '';
+       let selectedSpendItem = '';
+       let monthResetNotifiedThisSession = false;
+
+       // 月変わりチェックと自動リセット処理
+       function checkAndResetMonthlyLimit() {
+           const currentYM = getCurrentYearMonth();
+           if (!appState.lastActiveMonth) {
+               appState.lastActiveMonth = currentYM;
+               return false;
+           }
+           if (appState.lastActiveMonth !== currentYM) {
+               const prevSpent = appState.monthlySpent || 0;
+               appState.monthlySpent = 0;
+               appState.lastActiveMonth = currentYM;
+               monthResetNotifiedThisSession = true;
+
+               const parts = currentYM.split('-');
+               const monthLabel = `${parseInt(parts[1], 10)}月`;
+               const bannerTextEl = document.getElementById('monthResetBannerText');
+               if (bannerTextEl) {
+                   if (prevSpent > 0) {
+                       bannerTextEl.textContent = `${monthLabel}になったので、今月の課金額（先月¥${prevSpent.toLocaleString()}）が自動でリセットされたよ！`;
+                   } else {
+                       bannerTextEl.textContent = `${monthLabel}になったので、今月のRoblox課金リミットが自動でリセットされたよ！`;
+                   }
+               }
+               return true;
+           }
+           return false;
+       }
+
+       // お知らせバナーを閉じる
+       function dismissMonthResetBanner() {
+           const banner = document.getElementById('monthResetBanner');
+           if (banner) {
+               banner.classList.add('hidden');
+           }
+       }
+
+       // データの読み込み（エラー安全対策済み）
+       function loadData() {
+           let didAutoReset = false;
+           try {
+               const saved = localStorage.getItem('roblox_allowance_app_v3');
+               if (saved) {
+                   const parsed = JSON.parse(saved);
+                   appState = { ...appState, ...parsed };
+                   if (!Array.isArray(appState.givers) || appState.givers.length === 0) {
+                       appState.givers = ['おじいちゃん・おばあちゃん', 'パパ・ママ', 'おてつだい', 'おとしだま・お祝い'];
+                   }
+                   if (!Array.isArray(appState.gameItems) || appState.gameItems.length === 0) {
+                       appState.gameItems = ['Robuxを買う', 'ゲームパス', 'アバターの服・アイテム', 'VIPサーバー'];
+                   }
+                   if (!Array.isArray(appState.freeItems) || appState.freeItems.length === 0) {
+                       appState.freeItems = ['おやつ・ジュース', 'カード・ガチャガチャ', 'マンガ・本', 'おもちゃ・ゲーム'];
+                   }
+               }
+           } catch (e) {
+               console.warn('localStorage読み込み制限:', e);
+           }
+
+           didAutoReset = checkAndResetMonthlyLimit();
+           if (didAutoReset) {
+               try {
+                   localStorage.setItem('roblox_allowance_app_v3', JSON.stringify(appState));
+               } catch (e) {
+                   console.warn('localStorage保存制限:', e);
+               }
+           }
+
+           updateUI();
+
+           if (didAutoReset) {
+               const parts = getCurrentYearMonth().split('-');
+               showToast(`${parseInt(parts[1], 10)}月になったよ！課金リミットが自動でリセットされました`, 'success');
+           }
+       }
+
+       // データの保存（エラー安全対策済み）
+       function saveData() {
+           appState.lastActiveMonth = getCurrentYearMonth();
+           try {
+               localStorage.setItem('roblox_allowance_app_v3', JSON.stringify(appState));
+           } catch (e) {
+               console.warn('localStorage保存制限:', e);
+           }
+           updateUI();
+       }
+
+       // トースト表示
+       let toastTimeout;
+       function showToast(message, type = 'success') {
+           const toast = document.getElementById('toast');
+           const toastMsg = document.getElementById('toastMsg');
+           const toastIcon = document.getElementById('toastIcon');
+
+           toastMsg.textContent = message;
+           if (type === 'error') {
+               toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+           } else if (type === 'warn') {
+               toastIcon.className = 'fa-solid fa-triangle-exclamation text-amber-400';
+           } else {
+               toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+           }
+
+           toast.classList.remove('hidden');
+           toast.classList.add('toast-enter');
+
+           clearTimeout(toastTimeout);
+           toastTimeout = setTimeout(() => {
+               toast.classList.add('hidden');
+               toast.classList.remove('toast-enter');
+           }, 3000);
+       }
+
+       // 画面切り替え処理（iOSのタッチ判定ズレを完全に防ぐ）
+       function showScreen(screenId) {
+           const screens = ['homeScreen', 'incomeModal', 'spendModal', 'goalModal', 'settingsModal', 'resetModal'];
+           screens.forEach(id => {
+               const el = document.getElementById(id);
+               if (el) {
+                   if (id === screenId) {
+                       el.classList.remove('hidden');
+                       el.style.display = 'block';
+                   } else {
+                       el.classList.add('hidden');
+                       el.style.display = 'none';
+                   }
+               }
+           });
+           // キーボードを閉じて画面一番上にスクロール
+           if (document.activeElement) {
+               document.activeElement.blur();
+           }
+           window.scrollTo(0, 0);
+       }
+
+       // モーダル（画面）操作
+       function openIncomeModal() {
+           document.getElementById('incomeAmount').value = '';
+           document.getElementById('incomeMemo').value = '';
+           selectedGiver = '';
+           renderGiverButtons();
+           showScreen('incomeModal');
+       }
+
+       function openSpendModal() {
+           document.getElementById('spendAmount').value = '';
+           document.getElementById('spendMemo').value = '';
+           document.getElementById('chk1').checked = false;
+           document.getElementById('chk2').checked = false;
+           document.getElementById('chk3').checked = false;
+           selectedSpendItem = '';
+           selectSpendCategory('game');
+           showScreen('spendModal');
+       }
+
+       function openGoalModal() {
+           document.getElementById('inputGoalTitle').value = appState.goalTitle;
+           document.getElementById('inputGoalAmount').value = appState.goalTarget;
+           showScreen('goalModal');
+       }
+
+       function openSettingsModal() {
+           document.getElementById('inputMonthlyLimit').value = appState.monthlyLimit;
+           document.getElementById('newGiverInput').value = '';
+           document.getElementById('newFreeItemInput').value = '';
+           renderGiversSettings();
+           renderFreeItemsSettings();
+           showScreen('settingsModal');
+       }
+
+       function resetMonthModal() {
+           showScreen('resetModal');
+       }
+
+       function closeModal(id) {
+           showScreen('homeScreen');
+       }
+
+       // 「だれから？」ボタンの描画（おこづかいGET画面）
+       function renderGiverButtons() {
+           const container = document.getElementById('giverButtonsContainer');
+           container.innerHTML = '';
+
+           appState.givers.forEach(giver => {
+               const btn = document.createElement('button');
+               btn.type = 'button';
+               const isSelected = selectedGiver === giver;
+               btn.className = isSelected
+                   ? 'px-3.5 py-2.5 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-100 text-blue-800 btn-bounce transition-colors'
+                   : 'px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 active:bg-blue-50 btn-bounce transition-colors';
+               btn.textContent = giver;
+               btn.onclick = () => selectGiver(giver);
+               container.appendChild(btn);
+           });
+       }
+
+       function selectGiver(giver) {
+           selectedGiver = giver;
+           document.getElementById('incomeMemo').value = giver;
+           renderGiverButtons();
+       }
+
+       // 設定画面での「だれから？」リスト描画＆追加・削除
+       function renderGiversSettings() {
+           const list = document.getElementById('giversSettingsList');
+           list.innerHTML = '';
+
+           appState.givers.forEach((giver, index) => {
+               const tag = document.createElement('div');
+               tag.className = 'inline-flex items-center space-x-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 shadow-sm';
+               tag.innerHTML = `
+                   <span>${escapeHTML(giver)}</span>
+                   <button type="button" onclick="removeGiver(${index})" class="text-slate-400 hover:text-rose-500 focus:outline-none ml-1 px-1">
+                       <i class="fa-solid fa-xmark"></i>
+                   </button>
+               `;
+               list.appendChild(tag);
+           });
+       }
+
+       function addNewGiver() {
+           const input = document.getElementById('newGiverInput');
+           const name = input.value.trim();
+           if (!name) {
+               showToast('名前を入力してね！', 'error');
+               return;
+           }
+           if (appState.givers.includes(name)) {
+               showToast('すでに登録されているよ！', 'warn');
+               return;
+           }
+           appState.givers.push(name);
+           input.value = '';
+           renderGiversSettings();
+           showToast(`「${name}」を追加したよ！`, 'success');
+       }
+
+       function removeGiver(index) {
+           if (appState.givers.length <= 1) {
+               showToast('最低1つは残してね！', 'warn');
+               return;
+           }
+           appState.givers.splice(index, 1);
+           renderGiversSettings();
+       }
+
+       // 「なにを買う？」ボタンの描画（お金をつかう画面）
+       function renderSpendItemButtons() {
+           const container = document.getElementById('spendItemsContainer');
+           container.innerHTML = '';
+
+           const items = currentSpendCategory === 'game' ? appState.gameItems : appState.freeItems;
+           const activeClass = currentSpendCategory === 'game'
+               ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-100 text-rose-800 btn-bounce transition-colors'
+               : 'px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-100 text-emerald-800 btn-bounce transition-colors';
+
+           items.forEach(item => {
+               const btn = document.createElement('button');
+               btn.type = 'button';
+               const isSelected = selectedSpendItem === item;
+               btn.className = isSelected
+                   ? activeClass
+                   : 'px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 active:bg-slate-50 btn-bounce transition-colors';
+               btn.textContent = item;
+               btn.onclick = () => selectSpendItem(item);
+               container.appendChild(btn);
+           });
+       }
+
+       function selectSpendItem(item) {
+           selectedSpendItem = item;
+           document.getElementById('spendMemo').value = item;
+           renderSpendItemButtons();
+       }
+
+       function setSpend(val) {
+           const input = document.getElementById('spendAmount');
+           const rawVal = input.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+           const current = parseInt(rawVal, 10) || 0;
+           input.value = current + val;
+       }
+
+       // 設定画面での「なにを買う？」リスト描画＆追加・削除
+       function renderFreeItemsSettings() {
+           const list = document.getElementById('freeItemsSettingsList');
+           list.innerHTML = '';
+
+           appState.freeItems.forEach((item, index) => {
+               const tag = document.createElement('div');
+               tag.className = 'inline-flex items-center space-x-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 shadow-sm';
+               tag.innerHTML = `
+                   <span>${escapeHTML(item)}</span>
+                   <button type="button" onclick="removeFreeItem(${index})" class="text-slate-400 hover:text-rose-500 focus:outline-none ml-1 px-1">
+                       <i class="fa-solid fa-xmark"></i>
+                   </button>
+               `;
+               list.appendChild(tag);
+           });
+       }
+
+       function addNewFreeItem() {
+           const input = document.getElementById('newFreeItemInput');
+           const name = input.value.trim();
+           if (!name) {
+               showToast('名前を入力してね！', 'error');
+               return;
+           }
+           if (appState.freeItems.includes(name)) {
+               showToast('すでに登録されているよ！', 'warn');
+               return;
+           }
+           appState.freeItems.push(name);
+           input.value = '';
+           renderFreeItemsSettings();
+           showToast(`「${name}」を追加したよ！`, 'success');
+       }
+
+       function removeFreeItem(index) {
+           if (appState.freeItems.length <= 1) {
+               showToast('最低1つは残してね！', 'warn');
+               return;
+           }
+           appState.freeItems.splice(index, 1);
+           renderFreeItemsSettings();
+       }
+
+       // おこづかい追加処理
+       function setIncome(val) {
+           const input = document.getElementById('incomeAmount');
+           const rawVal = input.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+           const current = parseInt(rawVal, 10) || 0;
+           input.value = current + val;
+       }
+
+       function addIncome() {
+           const rawVal = document.getElementById('incomeAmount').value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+           const amount = parseInt(rawVal, 10);
+           if (!amount || amount <= 0) {
+               showToast('金額を入れてね！', 'error');
+               return;
+           }
+           const memo = document.getElementById('incomeMemo').value.trim() || 'おこづかい';
+
+           appState.balance += amount;
+
+           appState.history.unshift({
+               type: 'income',
+               amount: amount,
+               memo: memo,
+               detail: 'おさいふに追加',
+               date: new Date().toLocaleDateString('ja-JP')
+           });
+
+           // 確実にホーム画面へ戻してからデータを保存・画面更新する
+           showScreen('homeScreen');
+           saveData();
+           showToast(`¥${amount.toLocaleString()} をおさいふに入れたよ！`, 'success');
+       }
+
+       // つかうカテゴリの切り替え
+       function selectSpendCategory(cat) {
+           currentSpendCategory = cat;
+           selectedSpendItem = '';
+           document.getElementById('spendMemo').value = '';
+           const btnGame = document.getElementById('btnCatGame');
+           const btnFree = document.getElementById('btnCatFree');
+           const checkSection = document.getElementById('robloxCheckSection');
+
+           if (cat === 'game') {
+               btnGame.className = 'p-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-700 font-extrabold text-xs flex flex-col items-center space-y-1 btn-bounce';
+               btnFree.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-extrabold text-xs flex flex-col items-center space-y-1 btn-bounce';
+               checkSection.classList.remove('hidden');
+           } else {
+               btnFree.className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-extrabold text-xs flex flex-col items-center space-y-1 btn-bounce';
+               btnGame.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 font-extrabold text-xs flex flex-col items-center space-y-1 btn-bounce';
+               checkSection.classList.add('hidden');
+           }
+           renderSpendItemButtons();
+       }
+
+       // お金をつかう処理
+       function processSpend() {
+           try {
+               const rawVal = document.getElementById('spendAmount').value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+               const amount = parseInt(rawVal, 10);
+               if (!amount || amount <= 0) {
+                   showToast('つかう金額を入れてね！', 'error');
+                   return;
+               }
+               const memo = document.getElementById('spendMemo').value.trim() || (currentSpendCategory === 'game' ? 'Roblox課金' : 'おかいもの');
+
+               // おさいふ全体の残高チェック
+               if (amount > appState.balance) {
+                   showToast(`おさいふのお金がたりないよ！（残高: ¥${appState.balance.toLocaleString()}）`, 'error');
+                   return;
+               }
+
+               if (currentSpendCategory === 'game') {
+                   // 今月の課金リミットチェック
+                   const monthlyLeft = appState.monthlyLimit - appState.monthlySpent;
+                   if (amount > monthlyLeft) {
+                       showToast(`今月の課金リミットをオーバーしちゃうよ！（今月あと ¥${Math.max(0, monthlyLeft).toLocaleString()} まで）`, 'error');
+                       return;
+                   }
+                   // 3つの約束チェック
+                   const c1 = document.getElementById('chk1').checked;
+                   const c2 = document.getElementById('chk2').checked;
+                   const c3 = document.getElementById('chk3').checked;
+                   if (!c1 || !c2 || !c3) {
+                       showToast('「3つのやくそく」に全部チェックを入れてね！', 'warn');
+                       return;
+                   }
+
+                   // 実行
+                   appState.balance -= amount;
+                   appState.monthlySpent += amount;
+                   appState.history.unshift({
+                       type: 'spend_game',
+                       amount: amount,
+                       memo: memo,
+                       detail: 'Roblox課金',
+                       date: new Date().toLocaleDateString('ja-JP')
+                   });
+                   saveData();
+                   showScreen('homeScreen');
+                   showToast(`ルールを守って ¥${amount.toLocaleString()} 課金したよ！`, 'success');
+
+               } else {
+                   // おやつ・おもちゃ等の買い物
+                   appState.balance -= amount;
+                   appState.history.unshift({
+                       type: 'spend_free',
+                       amount: amount,
+                       memo: memo,
+                       detail: 'おかいもの',
+                       date: new Date().toLocaleDateString('ja-JP')
+                   });
+                   saveData();
+                   showScreen('homeScreen');
+                   showToast(`¥${amount.toLocaleString()} つかったよ！`, 'success');
+               }
+           } catch (e) {
+               console.error('支出処理エラー:', e);
+               showScreen('homeScreen');
+               updateUI();
+               showToast('きろくを更新したよ！', 'success');
+           }
+       }
+
+       // 目標保存
+       function saveGoal() {
+           const title = document.getElementById('inputGoalTitle').value.trim();
+           const rawVal = document.getElementById('inputGoalAmount').value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+           const target = parseInt(rawVal, 10);
+           if (!title || !target || target <= 0) {
+               showToast('目標と金額を正しく入れてね！', 'error');
+               return;
+           }
+           appState.goalTitle = title;
+           appState.goalTarget = target;
+           showScreen('homeScreen');
+           saveData();
+           showToast('新しい目標をセットしたよ！', 'success');
+       }
+
+       // 設定保存
+       function saveSettings() {
+           const rawVal = document.getElementById('inputMonthlyLimit').value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+           const limit = parseInt(rawVal, 10);
+
+           if (isNaN(limit) || limit < 0) {
+               showToast('課金上限は0円以上で入れてね！', 'error');
+               return;
+           }
+
+           appState.monthlyLimit = limit;
+           showScreen('homeScreen');
+           saveData();
+           showToast('おうちのルールを保存したよ！', 'success');
+       }
+
+       // 今月の課金額リセット
+       function confirmResetMonth() {
+           appState.monthlySpent = 0;
+           showScreen('homeScreen');
+           saveData();
+           showToast('今月の課金リミットをリセットしたよ！', 'success');
+       }
+
+       // 画面UI全体の更新
+       function updateUI() {
+           // 月変わり自動リセットお知らせバナーの表示制御
+           const banner = document.getElementById('monthResetBanner');
+           if (banner) {
+               if (monthResetNotifiedThisSession) {
+                   banner.classList.remove('hidden');
+               } else {
+                   banner.classList.add('hidden');
+               }
+           }
+
+           // 残高表示
+           document.getElementById('totalBalance').textContent = appState.balance.toLocaleString();
+
+           // 今月の課金メーター
+           const monthlyLeft = Math.max(0, appState.monthlyLimit - appState.monthlySpent);
+           document.getElementById('monthlyRemaining').textContent = monthlyLeft.toLocaleString();
+           document.getElementById('monthlySpentDisplay').textContent = appState.monthlySpent.toLocaleString();
+           document.getElementById('monthlyLimitDisplay').textContent = appState.monthlyLimit.toLocaleString();
+
+           const limitPercent = appState.monthlyLimit > 0 ? Math.min(100, (appState.monthlySpent / appState.monthlyLimit) * 100) : 100;
+           const bar = document.getElementById('monthlyProgressBar');
+           bar.style.width = `${limitPercent}%`;
+           if (limitPercent >= 90) {
+               bar.className = 'bg-rose-500 h-full rounded-full transition-all duration-500';
+           } else if (limitPercent >= 60) {
+               bar.className = 'bg-amber-400 h-full rounded-full transition-all duration-500';
+           } else {
+               bar.className = 'bg-gradient-to-r from-emerald-400 to-blue-500 h-full rounded-full transition-all duration-500';
+           }
+
+           // ちょきん目標メーター
+           document.getElementById('goalTitleDisplay').textContent = appState.goalTitle;
+           document.getElementById('goalCurrent').textContent = appState.balance.toLocaleString();
+           document.getElementById('goalTargetDisplay').textContent = appState.goalTarget.toLocaleString();
+           const goalPct = appState.goalTarget > 0 ? Math.min(100, Math.floor((appState.balance / appState.goalTarget) * 100)) : 0;
+           document.getElementById('goalPercent').textContent = goalPct;
+           document.getElementById('goalProgressBar').style.width = `${goalPct}%`;
+
+           // ランク判定（おさいふの残高に応じてアップ）
+           const rankEl = document.getElementById('rankName');
+           if (appState.balance >= 10000) {
+               rankEl.textContent = '👑 レジェンド貯金王';
+           } else if (appState.balance >= 5000) {
+               rankEl.textContent = '💎 ダイヤマスター';
+           } else if (appState.balance >= 2000) {
+               rankEl.textContent = '⭐ ゴールドプレイヤー';
+           } else if (appState.balance >= 500) {
+               rankEl.textContent = '🛡️ ルーキー冒険者';
+           } else {
+               rankEl.textContent = '🌱 ビギナー';
+           }
+
+           // 履歴の描画
+           renderHistory();
+       }
+
+       function renderHistory() {
+           const list = document.getElementById('historyList');
+           if (appState.history.length === 0) {
+               list.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">まだきろくがないよ。「おこづかいもらった！」から入れてみよう！</div>`;
+               return;
+           }
+
+           list.innerHTML = appState.history.slice(0, 20).map(item => {
+               if (item.type === 'income') {
+                   return `
+                       <div class="flex justify-between items-center p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+                           <div class="flex items-center space-x-2.5">
+                               <div class="w-8 h-8 rounded-xl bg-blue-500 text-white flex items-center justify-center text-xs">
+                                   <i class="fa-solid fa-plus"></i>
+                               </div>
+                               <div>
+                                   <div class="text-xs font-extrabold text-slate-800">${escapeHTML(item.memo)}</div>
+                                   <div class="text-[10px] text-slate-500">${item.date} ・ ${item.detail}</div>
+                               </div>
+                           </div>
+                           <div class="text-sm font-extrabold text-blue-600">+¥${item.amount.toLocaleString()}</div>
+                       </div>
+                   `;
+               } else if (item.type === 'spend_game') {
+                   return `
+                       <div class="flex justify-between items-center p-3 rounded-2xl bg-rose-50/70 border border-rose-100">
+                           <div class="flex items-center space-x-2.5">
+                               <div class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xs">
+                                   <i class="fa-solid fa-cube"></i>
+                               </div>
+                               <div>
+                                   <div class="text-xs font-extrabold text-slate-800">${escapeHTML(item.memo)}</div>
+                                   <div class="text-[10px] text-slate-500">${item.date} ・ ${item.detail}</div>
+                               </div>
+                           </div>
+                           <div class="text-sm font-extrabold text-rose-600">-¥${item.amount.toLocaleString()}</div>
+                       </div>
+                   `;
+               } else {
+                   return `
+                       <div class="flex justify-between items-center p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                           <div class="flex items-center space-x-2.5">
+                               <div class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xs">
+                                   <i class="fa-solid fa-bag-shopping"></i>
+                               </div>
+                               <div>
+                                   <div class="text-xs font-extrabold text-slate-800">${escapeHTML(item.memo)}</div>
+                                   <div class="text-[10px] text-slate-500">${item.date} ・ ${item.detail}</div>
+                               </div>
+                           </div>
+                           <div class="text-sm font-extrabold text-emerald-600">-¥${item.amount.toLocaleString()}</div>
+                       </div>
+                   `;
+               }
+           }).join('');
+       }
+
+       // XSS対策用エスケープ
+       function escapeHTML(str) {
+           return String(str).replace(/[&<>'"]/g, tag => ({
+               '&': '&amp;',
+               '<': '&lt;',
+               '>': '&gt;',
+               "'": '&#39;',
+               '"': '&quot;'
+           }[tag] || tag));
+       }
+
+       // 起動時にデータ読み込み
+       window.onload = function() {
+           loadData();
+           showScreen('homeScreen');
+       };
+   </script>
+</body>
+</html>
