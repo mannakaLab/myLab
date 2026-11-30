@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>がんばりタイムバンク</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+   <style>
+       body {
+           font-family: 'Noto Sans JP', 'Inter', sans-serif;
+           background: linear-gradient(180deg, #eff6ff 0%, #fefce8 55%, #fff7ed 100%);
+           min-height: 100vh;
+           color: #1e293b;
+           -webkit-tap-highlight-color: transparent;
+       }
+       .font-num {
+           font-family: 'Fredoka', 'Noto Sans JP', sans-serif;
+           font-variant-numeric: tabular-nums;
+       }
+       .card-shadow {
+           box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.10), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+       }
+       .btn-press {
+           transition: transform 0.1s ease, box-shadow 0.1s ease;
+       }
+       .btn-press:active {
+           transform: translateY(2px);
+       }
+       @keyframes popIn {
+           0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+           100% { opacity: 1; transform: scale(1) translateY(0); }
+       }
+       .animate-pop {
+           animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+       }
+   </style>
+</head>
+<body class="pb-16">
+   <!-- 通知トースト -->
+   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2 w-[92%] max-w-md">
+       <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 text-sm font-bold border border-white/15">
+           <span id="toast-icon" class="text-lg">⚡</span>
+           <span id="toast-message">更新しました</span>
+       </div>
+   </div>
+
+   <!-- メインコンテナ -->
+   <main class="max-w-xl mx-auto px-4 pt-5 space-y-5">
+       <!-- ヘッダー -->
+       <header class="flex items-center justify-between gap-2">
+           <div class="flex items-center gap-2.5">
+               <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white text-xl shadow-md">
+                   🚀
+               </div>
+               <div>
+                   <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-tight">
+                       がんばりタイムバンク
+                   </h1>
+                   <p class="text-xs font-bold text-amber-700">
+                       自由時間パワーメーター
+                   </p>
+               </div>
+           </div>
+           <button
+               type="button"
+               onclick="openResetModal()"
+               class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-bold shadow-sm transition btn-press"
+
+               リセット
+           </button>
+       </header>
+
+       <!-- 残り時間カード（息子に提示しやすいメイン表示） -->
+       <section class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border-2 border-amber-200/80 relative overflow-hidden">
+           <div class="flex items-center justify-between gap-2 mb-2">
+               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">
+                   <span>⏱️</span>
+                   <span>いま使えるじゆう時間</span>
+               </span>
+               <span id="rank-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black">
+                   ⭐ スタートダッシュ
+               </span>
+           </div>
+
+           <div class="mt-3 flex items-baseline justify-center gap-2">
+               <span id="balance-minutes" class="font-num text-6xl sm:text-7xl font-bold tracking-tight text-slate-900">
+                   0
+               </span>
+               <span class="text-2xl sm:text-3xl font-black text-amber-600">ふん</span>
+           </div>
+
+           <p id="balance-hours-sub" class="text-center text-xs sm:text-sm font-bold text-slate-500 mt-1">
+               （0じかん 0ぷん）
+           </p>
+
+           <!-- パワーゲージ -->
+           <div class="mt-5">
+               <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+                   <span>パワーゲージ（120ふん満タンめやす）</span>
+                   <span id="gauge-percent" class="font-num text-amber-600">0%</span>
+               </div>
+               <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/80">
+                   <div id="gauge-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-orange-500 transition-all duration-500" style="width: 0%;"></div>
+               </div>
+           </div>
+
+           <!-- 応援メッセージ -->
+           <div id="cheer-banner" class="mt-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 px-4 py-3 flex items-center gap-3">
+               <span id="cheer-emoji" class="text-2xl shrink-0">🔥</span>
+               <p id="cheer-text" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                   進研ゼミをクリアして、じゆう時間をどんどん増やそう！見直しまでやって100点なら大チャンス！
+               </p>
+           </div>
+       </section>
+
+       <!-- 時間を使う（減らす・理由入力なし） -->
+       <section class="bg-white rounded-3xl p-5 card-shadow border border-slate-200/80">
+           <div class="flex items-center justify-between mb-3">
+               <h2 class="text-base font-black text-slate-800 flex items-center gap-2">
+                   <span class="w-7 h-7 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-sm">🎮</span>
+                   <span>じゆう時間を使う</span>
+               </h2>
+               <button
+                   type="button"
+                   onclick="openCustomModal('use')"
+                   class="text-xs font-bold text-rose-600 hover:text-rose-700 underline underline-offset-2 px-2 py-1"
+
+                   ほかの分数で減らす
+               </button>
+           </div>
+
+           <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+               <button
+                   type="button"
+                   onclick="adjustMinutes(-15, 'じゆう時間を使った')"
+                   class="py-3.5 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border-2 border-rose-200 text-rose-700 font-black text-center btn-press shadow-sm"
+
+                   <div class="font-num text-xl sm:text-2xl leading-none">-15</div>
+                   <div class="text-xs mt-1 font-bold">ふん使う</div>
+               </button>
+               <button
+                   type="button"
+                   onclick="adjustMinutes(-30, 'じゆう時間を使った')"
+                   class="py-3.5 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border-2 border-rose-200 text-rose-700 font-black text-center btn-press shadow-sm"
+
+                   <div class="font-num text-xl sm:text-2xl leading-none">-30</div>
+                   <div class="text-xs mt-1 font-bold">ふん使う</div>
+               </button>
+               <button
+                   type="button"
+                   onclick="adjustMinutes(-60, 'じゆう時間を使った')"
+                   class="py-3.5 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border-2 border-rose-200 text-rose-700 font-black text-center btn-press shadow-sm"
+
+                   <div class="font-num text-xl sm:text-2xl leading-none">-60</div>
+                   <div class="text-xs mt-1 font-bold">ふん使う</div>
+               </button>
+           </div>
+       </section>
+
+       <!-- 進研ゼミでごほうびを追加（親操作） -->
+       <section class="bg-white rounded-3xl p-5 card-shadow border border-slate-200/80">
+           <div class="flex items-center justify-between mb-3">
+               <h2 class="text-base font-black text-slate-800 flex items-center gap-2">
+                   <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">✏️</span>
+                   <span>進研ゼミクリアで追加</span>
+               </h2>
+               <button
+                   type="button"
+                   onclick="openCustomModal('add')"
+                   class="text-xs font-bold text-emerald-700 hover:text-emerald-800 underline underline-offset-2 px-2 py-1"
+
+                   じぶんで入力して追加
+               </button>
+           </div>
+
+           <div class="space-y-2.5">
+               <button
+                   type="button"
+                   onclick="adjustMinutes(15, '進研ゼミ 1レッスン完了')"
+                   class="w-full p-3.5 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/90 border-2 border-emerald-200 flex items-center justify-between gap-3 text-left btn-press transition"
+
+                   <div class="flex items-center gap-3 min-w-0">
+                       <span class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center text-base shrink-0 shadow-sm">
+                           📘
+                       </span>
+                       <div class="min-w-0">
+                           <div class="font-black text-sm sm:text-base text-slate-800 truncate">1レッスン完了</div>
+                           <div class="text-xs font-bold text-emerald-700">コツコツ進められたね！</div>
+                       </div>
+                   </div>
+                   <span class="font-num text-lg sm:text-xl font-bold text-emerald-700 bg-white px-3 py-1 rounded-xl border border-emerald-200 shrink-0">
+                       +15分
+                   </span>
+               </button>
+
+               <button
+                   type="button"
+                   onclick="adjustMinutes(30, '進研ゼミ 2レッスン完了')"
+                   class="w-full p-3.5 rounded-2xl bg-sky-50/80 hover:bg-sky-100/90 border-2 border-sky-200 flex items-center justify-between gap-3 text-left btn-press transition"
+
+                   <div class="flex items-center gap-3 min-w-0">
+                       <span class="w-10 h-10 rounded-xl bg-sky-500 text-white font-black flex items-center justify-center text-base shrink-0 shadow-sm">
+                           ⚡
+                       </span>
+                       <div class="min-w-0">
+                           <div class="font-black text-sm sm:text-base text-slate-800 truncate">2レッスン完了</div>
+                           <div class="text-xs font-bold text-sky-700">集中力バッチリ！</div>
+                       </div>
+                   </div>
+                   <span class="font-num text-lg sm:text-xl font-bold text-sky-700 bg-white px-3 py-1 rounded-xl border border-sky-200 shrink-0">
+                       +30分
+                   </span>
+               </button>
+
+               <button
+                   type="button"
+                   onclick="adjustMinutes(60, '見直しをして100点クリア！')"
+                   class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-2 border-amber-300 flex items-center justify-between gap-3 text-left btn-press transition"
+
+                   <div class="flex items-center gap-3 min-w-0">
+                       <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black flex items-center justify-center text-base shrink-0 shadow-sm">
+                           💯
+                       </span>
+                       <div class="min-w-0">
+                           <div class="font-black text-sm sm:text-base text-slate-900 truncate">見直しをして100点クリア！</div>
+                           <div class="text-xs font-bold text-amber-800">さいごまで見直して100点達成！</div>
+                       </div>
+                   </div>
+                   <span class="font-num text-lg sm:text-xl font-bold text-orange-700 bg-white px-3 py-1 rounded-xl border border-amber-300 shrink-0">
+                       +60分
+                   </span>
+               </button>
+           </div>
+       </section>
+
+       <!-- きろく（履歴） -->
+       <section class="bg-white rounded-3xl p-5 card-shadow border border-slate-200/80">
+           <div class="flex items-center justify-between mb-3">
+               <h2 class="text-base font-black text-slate-800 flex items-center gap-2">
+                   <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm">📜</span>
+                   <span>これまでのきろく</span>
+               </h2>
+               <span id="history-count" class="text-xs font-bold text-slate-400">0件</span>
+           </div>
+           <div id="history-list" class="space-y-2">
+               <!-- JSで描画 -->
+           </div>
+       </section>
+   </main>
+
+   <!-- 自由分数モーダル -->
+   <div id="custom-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+       <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-200 animate-pop">
+           <div class="flex items-center justify-between mb-4">
+               <h3 id="custom-modal-title" class="text-base font-black text-slate-900">分数を指定</h3>
+               <button type="button" onclick="closeCustomModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
+                   ✕
+               </button>
+           </div>
+
+           <div class="space-y-4">
+               <div>
+                   <label for="custom-minutes-input" class="block text-xs font-bold text-slate-600 mb-1.5">
+                       分数（1〜600ふん）
+                   </label>
+                   <input
+                       id="custom-minutes-input"
+                       type="number"
+                       min="1"
+                       max="600"
+                       value="10"
+                       class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none font-num text-2xl font-bold text-center text-slate-900"
+
+               </div>
+
+               <div id="custom-reason-wrap">
+                   <label for="custom-reason-input" class="block text-xs font-bold text-slate-600 mb-1.5">
+                       クリアした内容（かんたんに）
+                   </label>
+                   <input
+                       id="custom-reason-input"
+                       type="text"
+                       placeholder="例：見直しをして100点クリア！"
+                       class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none text-sm font-bold text-slate-800"
+
+                   <div class="flex flex-wrap gap-1.5 mt-2">
+                       <button type="button" onclick="setReasonPreset('1レッスン完了')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">1レッスン完了</button>
+                       <button type="button" onclick="setReasonPreset('見直しをして100点クリア！')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-bold text-amber-800">見直しをして100点クリア！</button>
+                       <button type="button" onclick="setReasonPreset('チャレンジ問題クリア')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-xs font-bold text-sky-800">チャレンジ問題クリア</button>
+                   </div>
+               </div>
+
+               <div class="flex gap-2.5 pt-1">
+                   <button
+                       type="button"
+                       onclick="closeCustomModal()"
+                       class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+
+                       やめる
+                   </button>
+                   <button
+                       type="button"
+                       id="custom-submit-btn"
+                       onclick="submitCustomModal()"
+                       class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-md"
+
+                       決定する
+                   </button>
+               </div>
+           </div>
+       </div>
+   </div>
+
+   <!-- リセット確認モーダル -->
+   <div id="reset-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+       <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-slate-200 animate-pop">
+           <h3 class="text-base font-black text-slate-900 mb-2">きろくと時間をリセットしますか？</h3>
+           <p class="text-xs font-bold text-slate-500 leading-relaxed mb-5">
+               いまの残り時間（0ふん）と、これまでのきろくがすべて消去されます。
+           </p>
+           <div class="flex gap-2.5">
+               <button
+                   type="button"
+                   onclick="closeResetModal()"
+                   class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+
+                   やめる
+               </button>
+               <button
+                   type="button"
+                   onclick="confirmReset()"
+                   class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow-md"
+
+                   リセットする
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <script>
+       const STORAGE_KEY = 'ganbari_time_bank_v1';
+       const GOAL_MINUTES = 120;
+
+       // 状態管理（安全に読み込み・保存）
+       let state = {
+           balanceMinutes: 0,
+           history: []
+       };
+
+       let modalMode = 'add'; // 'add' または 'use'
+       let toastTimer = null;
+
+       function loadState() {
+           try {
+               const raw = localStorage.getItem(STORAGE_KEY);
+               if (!raw) return;
+               const parsed = JSON.parse(raw);
+               if (typeof parsed.balanceMinutes === 'number' && !Number.isNaN(parsed.balanceMinutes)) {
+                   state.balanceMinutes = Math.max(0, Math.floor(parsed.balanceMinutes));
+               }
+               if (Array.isArray(parsed.history)) {
+                   state.history = parsed.history.slice(0, 50);
+               }
+           } catch (err) {
+               console.warn('データの読み込みに失敗しました:', err);
+           }
+       }
+
+       function saveState() {
+           try {
+               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+           } catch (err) {
+               console.warn('データの保存に失敗しました:', err);
+           }
+       }
+
+       function showToast(message, icon = '⚡', isError = false) {
+           const toast = document.getElementById('toast');
+           const box = document.getElementById('toast-box');
+           const iconEl = document.getElementById('toast-icon');
+           const msgEl = document.getElementById('toast-message');
+
+           iconEl.textContent = icon;
+           msgEl.textContent = message;
+
+           box.className = isError
+               ? 'bg-rose-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 text-sm font-bold border border-rose-400/40'
+               : 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 text-sm font-bold border border-white/15';
+
+           toast.classList.remove('opacity-0', '-translate-y-2');
+           toast.classList.add('opacity-100', 'translate-y-0');
+
+           if (toastTimer) clearTimeout(toastTimer);
+           toastTimer = setTimeout(() => {
+               toast.classList.remove('opacity-100', 'translate-y-0');
+               toast.classList.add('opacity-0', '-translate-y-2');
+           }, 2400);
+       }
+
+       function formatNow() {
+           const d = new Date();
+           const month = d.getMonth() + 1;
+           const date = d.getDate();
+           const hours = String(d.getHours()).padStart(2, '0');
+           const mins = String(d.getMinutes()).padStart(2, '0');
+           return `${month}/${date} ${hours}:${mins}`;
+       }
+
+       function adjustMinutes(delta, label) {
+           const mins = Number(delta);
+           if (!Number.isFinite(mins) || mins === 0) return;
+
+           if (mins < 0) {
+               const needed = Math.abs(mins);
+               if (state.balanceMinutes < needed) {
+                   showToast(`あと${state.balanceMinutes}ふんしか残っていないよ！`, '😅', true);
+                   return;
+               }
+               state.balanceMinutes -= needed;
+               state.history.unshift({
+                   id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                   delta: -needed,
+                   label: label || 'じゆう時間を使った',
+                   time: formatNow()
+               });
+               state.history = state.history.slice(0, 50);
+               saveState();
+               render();
+               showToast(`${needed}ふん使ったよ（残り ${state.balanceMinutes}ふん）`, '🎮');
+           } else {
+               state.balanceMinutes += mins;
+               state.history.unshift({
+                   id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                   delta: mins,
+                   label: label || '進研ゼミクリア',
+                   time: formatNow()
+               });
+               state.history = state.history.slice(0, 50);
+               saveState();
+               render();
+               showToast(`+${mins}ふんゲット！いま ${state.balanceMinutes}ふん！`, '🎉');
+           }
+       }
+
+       function getMotivationalInfo(minutes) {
+           if (minutes >= 120) {
+               return {
+                   rank: '👑 じゆう時間マスター',
+                   emoji: '👑',
+                   text: 'すごい！！120ふん突破！しっかりがんばったごほうびパワーが満タンだ！'
+               };
+           }
+           if (minutes >= 60) {
+               return {
+                   rank: '🚀 1じかん達成ヒーロー',
+                   emoji: '🚀',
+                   text: '1じかん以上たまったよ！この調子で見直し＆100点もどんどんねらおう！'
+               };
+           }
+           if (minutes >= 30) {
+               return {
+                   rank: '⚡ エンジン全開',
+                   emoji: '⚡',
+                   text: '30ふん以上ゲット！進研ゼミのリズムができていてかっこいいぞ！'
+               };
+           }
+           if (minutes > 0) {
+               return {
+                   rank: '🌱 スタートダッシュ',
+                   emoji: '🌱',
+                   text: 'じゆう時間がたまりはじめたよ！見直しまでやって100点めざそう！'
+               };
+           }
+           return {
+               rank: '🎯 チャレンジャー',
+               emoji: '🔥',
+               text: '進研ゼミをクリアして、じゆう時間をどんどん増やそう！見直しまでやって100点なら大チャンス！'
+           };
+       }
+
+       function render() {
+           const bal = state.balanceMinutes;
+           const hrs = Math.floor(bal / 60);
+           const remMins = bal % 60;
+           const pct = Math.min(100, Math.round((bal / GOAL_MINUTES) * 100));
+
+           document.getElementById('balance-minutes').textContent = bal;
+           document.getElementById('balance-hours-sub').textContent = `（${hrs}じかん ${remMins}ぷん）`;
+           document.getElementById('gauge-percent').textContent = `${pct}%`;
+           document.getElementById('gauge-bar').style.width = `${pct}%`;
+
+           const info = getMotivationalInfo(bal);
+           document.getElementById('rank-badge').textContent = info.rank;
+           document.getElementById('cheer-emoji').textContent = info.emoji;
+           document.getElementById('cheer-text').textContent = info.text;
+
+           const listEl = document.getElementById('history-list');
+           const countEl = document.getElementById('history-count');
+           countEl.textContent = `${state.history.length}件`;
+
+           if (state.history.length === 0) {
+               listEl.innerHTML = `
+                   <div class="text-center py-6 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs font-bold text-slate-400">
+                       まだきろくがないよ。進研ゼミをクリアして最初の時間をゲットしよう！
+                   </div>
+               `;
+               return;
+           }
+
+           listEl.innerHTML = state.history.map((item) => {
+               const isAdd = item.delta > 0;
+               const badgeClass = isAdd
+                   ? 'bg-emerald-100 text-emerald-700'
+                   : 'bg-rose-100 text-rose-700';
+               const signText = isAdd ? `+${item.delta}ふん` : `${item.delta}ふん`;
+               const safeLabel = escapeHtml(item.label);
+               const safeTime = escapeHtml(item.time);
+
+               return `
+                   <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50/90 border border-slate-100">
+                       <div class="min-w-0">
+                           <div class="text-sm font-bold text-slate-800 truncate">${safeLabel}</div>
+                           <div class="text-[11px] font-bold text-slate-400">${safeTime}</div>
+                       </div>
+                       <span class="font-num text-sm font-bold px-2.5 py-1 rounded-xl shrink-0 ${badgeClass}">
+                           ${signText}
+                       </span>
+                   </div>
+               `;
+           }).join('');
+       }
+
+       function escapeHtml(str) {
+           return String(str)
+               .replace(/&/g, '&amp;')
+               .replace(/</g, '&lt;')
+               .replace(/>/g, '&gt;')
+               .replace(/"/g, '&quot;')
+               .replace(/'/g, '&#39;');
+       }
+
+       // カスタム分数モーダル
+       function openCustomModal(mode) {
+           modalMode = mode === 'use' ? 'use' : 'add';
+           const modal = document.getElementById('custom-modal');
+           const title = document.getElementById('custom-modal-title');
+           const reasonWrap = document.getElementById('custom-reason-wrap');
+           const minsInput = document.getElementById('custom-minutes-input');
+           const reasonInput = document.getElementById('custom-reason-input');
+           const submitBtn = document.getElementById('custom-submit-btn');
+
+           if (modalMode === 'use') {
+               title.textContent = 'じゆう時間を減らす';
+               reasonWrap.classList.add('hidden');
+               minsInput.value = '10';
+               submitBtn.className = 'flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow-md';
+           } else {
+               title.textContent = 'ごほうび時間を追加';
+               reasonWrap.classList.remove('hidden');
+               minsInput.value = '20';
+               reasonInput.value = '';
+               submitBtn.className = 'flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-md';
+           }
+
+           modal.classList.remove('hidden');
+           modal.classList.add('flex');
+           setTimeout(() => minsInput.focus(), 50);
+       }
+
+       function closeCustomModal() {
+           const modal = document.getElementById('custom-modal');
+           modal.classList.add('hidden');
+           modal.classList.remove('flex');
+       }
+
+       function setReasonPreset(text) {
+           document.getElementById('custom-reason-input').value = text;
+       }
+
+       function submitCustomModal() {
+           const minsInput = document.getElementById('custom-minutes-input');
+           const reasonInput = document.getElementById('custom-reason-input');
+           const val = parseInt(minsInput.value, 10);
+
+           if (!Number.isFinite(val) || val < 1 || val > 600) {
+               showToast('1〜600の数字を入力してね', '⚠️', true);
+               return;
+           }
+
+           if (modalMode === 'use') {
+               closeCustomModal();
+               adjustMinutes(-val, 'じゆう時間を使った');
+           } else {
+               const label = (reasonInput.value || '').trim() || '進研ゼミクリア';
+               closeCustomModal();
+               adjustMinutes(val, label);
+           }
+       }
+
+       // リセットモーダル
+       function openResetModal() {
+           const modal = document.getElementById('reset-modal');
+           modal.classList.remove('hidden');
+           modal.classList.add('flex');
+       }
+
+       function closeResetModal() {
+           const modal = document.getElementById('reset-modal');
+           modal.classList.add('hidden');
+           modal.classList.remove('flex');
+       }
+
+       function confirmReset() {
+           state = { balanceMinutes: 0, history: [] };
+           saveState();
+           closeResetModal();
+           render();
+           showToast('リセットしたよ！またがんばろう！', '🔄');
+       }
+
+       // 背景クリックでモーダルを閉じる
+       document.getElementById('custom-modal').addEventListener('click', function (e) {
+           if (e.target === this) closeCustomModal();
+       });
+       document.getElementById('reset-modal').addEventListener('click', function (e) {
+           if (e.target === this) closeResetModal();
+       });
+
+       // 初期化
+       loadState();
+       render();
+   </script>
+</body>
+</html>
