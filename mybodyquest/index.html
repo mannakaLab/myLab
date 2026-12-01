@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+   <title>MY BODY QUEST - まい・ぼでぃ・くえすと</title>
+   <!-- Tailwind CSS -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <!-- Google Fonts (Noto Sans JP & Orbitron for futuristic numbers) -->
+   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+   <!-- Lucide Icons -->
+   <script src="https://unpkg.com/lucide@latest"></script>
+   <script>
+       tailwind.config = {
+           theme: {
+               extend: {
+                   fontFamily: {
+                       sans: ['"Noto Sans JP"', 'sans-serif'],
+                       cyber: ['"Orbitron"', 'sans-serif'],
+                   },
+                   colors: {
+                       navy: {
+                           950: '#040914',
+                           900: '#081226',
+                           800: '#0f1f3d',
+                           700: '#18315e',
+                       },
+                       neon: {
+                           blue: '#00f0ff',
+                           cyan: '#0ea5e9',
+                           purple: '#8b5cf6',
+                           silver: '#cbd5e1'
+                       }
+                   },
+                   boxShadow: {
+                       'neon': '0 0 15px rgba(0, 240, 255, 0.35)',
+                       'neon-strong': '0 0 25px rgba(0, 240, 255, 0.6)',
+                   }
+               }
+           }
+       }
+   </script>
+   <style>
+       body {
+           background-color: #040914;
+           color: #f8fafc;
+           -webkit-tap-highlight-color: transparent;
+           user-select: none;
+           overflow-x: hidden;
+       }
+       /* ふりがなの調整 */
+       ruby {
+           ruby-align: center;
+       }
+       rt {
+           font-size: 0.58em;
+           color: #93c5fd;
+           font-weight: 500;
+           letter-spacing: 0.02em;
+       }
+       /* サイバー背景グリッド */
+       .cyber-grid {
+           background-image:
+               linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+               linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+           background-size: 24px 24px;
+       }
+       /* カスタムスクロールバー */
+       ::-webkit-scrollbar {
+           width: 4px;
+           height: 4px;
+       }
+       ::-webkit-scrollbar-track {
+           background: #081226;
+       }
+       ::-webkit-scrollbar-thumb {
+           background: #18315e;
+           border-radius: 4px;
+       }
+       /* アニメーション */
+       @keyframes float {
+           0%, 100% { transform: translateY(0px); }
+           50% { transform: translateY(-5px); }
+       }
+       .animate-float {
+           animation: float 3s ease-in-out infinite;
+       }
+       @keyframes pulseGlow {
+           0%, 100% { box-shadow: 0 0 12px rgba(0, 240, 255, 0.3); }
+           50% { box-shadow: 0 0 22px rgba(0, 240, 255, 0.7); }
+       }
+       .glow-card {
+           animation: pulseGlow 4s infinite;
+       }
+   </style>
+</head>
+<body class="cyber-grid min-h-screen pb-24 flex flex-col items-center">
+
+   <!-- アプリ全体のコンテナ（スマホ優先設計・最大幅480px） -->
+   <div id="app" class="w-full max-w-md min-h-screen flex flex-col relative bg-navy-950/90 shadow-2xl border-x border-navy-800">
+
+       <!-- トップヘッダー：ステータス＆レベル表示 -->
+       <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-neon-blue/30 px-4 py-3">
+           <div class="flex items-center justify-between">
+               <div class="flex items-center gap-2">
+                   <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neon-blue to-blue-600 flex items-center justify-center shadow-neon">
+                       <i data-lucide="zap" class="w-5 h-5 text-navy-950 fill-current"></i>
+                   </div>
+                   <div>
+                       <h1 class="font-cyber font-extrabold text-base tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-neon-blue to-blue-400 leading-none">
+                           MY BODY QUEST
+                       </h1>
+                       <p class="text-[11px] text-neon-silver mt-0.5">小学3年生・キミだけの体づくり</p>
+                   </div>
+               </div>
+               <!-- 保護者モードボタン -->
+               <button onclick="openParentLock()" class="flex items-center gap-1 bg-navy-800 hover:bg-navy-700 border border-slate-600/50 rounded-full px-3 py-1.5 text-xs text-slate-300 active:scale-95 transition">
+                   <i data-lucide="shield-check" class="w-3.5 h-3.5 text-neon-blue"></i>
+                   <span>おうちの人</span>
+               </button>
+           </div>
+
+           <!-- プレイヤーレベル＆経験値バー -->
+           <div class="mt-3 bg-navy-950/80 rounded-xl p-2.5 border border-navy-700 flex items-center gap-3">
+               <div class="flex flex-col items-center justify-center bg-gradient-to-b from-blue-600 to-navy-800 border border-neon-blue/50 rounded-lg px-2.5 py-1 min-w-[58px]">
+                   <span class="text-[10px] font-cyber text-neon-blue leading-none">LEVEL</span>
+                   <span id="header-level" class="font-cyber font-extrabold text-xl text-white leading-tight">1</span>
+               </div>
+               <div class="flex-1">
+                   <div class="flex justify-between items-end text-xs mb-1">
+                       <span id="header-rank" class="font-bold text-neon-blue">ルーキー・ダンサー</span>
+                       <span class="font-cyber text-[11px] text-slate-300">EXP <span id="header-exp">0</span> / <span id="header-next-exp">100</span></span>
+                   </div>
+                   <div class="w-full h-2.5 bg-navy-800 rounded-full overflow-hidden p-0.5 border border-navy-700">
+                       <div id="header-exp-bar" class="h-full bg-gradient-to-r from-blue-500 via-neon-blue to-cyan-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                   </div>
+               </div>
+           </div>
+       </header>
+
+       <!-- メインコンテンツエリア -->
+       <main id="main-content" class="flex-1 px-4 py-4 space-y-5 overflow-y-auto">
+           <!-- JavaScriptで各タブの画面を描画します -->
+       </main>
+
+       <!-- ボトムナビゲーション（5タブ） -->
+       <nav class="fixed bottom-0 w-full max-w-md z-30 bg-navy-900/95 backdrop-blur-md border-t border-neon-blue/30 px-1 py-1.5 flex justify-around items-center">
+           <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center w-1/5 py-1 rounded-xl text-neon-blue transition">
+               <i data-lucide="home" class="w-6 h-6 mb-0.5"></i>
+               <span class="text-[11px] font-bold">ホーム</span>
+           </button>
+           <button onclick="switchTab('meal')" id="nav-meal" class="nav-btn flex flex-col items-center justify-center w-1/5 py-1 rounded-xl text-slate-400 transition">
+               <i data-lucide="utensils" class="w-6 h-6 mb-0.5"></i>
+               <span class="text-[11px] font-bold">ごはん</span>
+           </button>
+           <button onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center justify-center w-1/5 py-1 rounded-xl text-slate-400 transition">
+               <i data-lucide="flame" class="w-6 h-6 mb-0.5"></i>
+               <span class="text-[11px] font-bold">トレ・<ruby>剣道<rt>けんどう</rt></ruby></span>
+           </button>
+           <button onclick="switchTab('coach')" id="nav-coach" class="nav-btn flex flex-col items-center justify-center w-1/5 py-1 rounded-xl text-slate-400 transition">
+               <i data-lucide="message-circle-heart" class="w-6 h-6 mb-0.5"></i>
+               <span class="text-[11px] font-bold">AIコーチ</span>
+           </button>
+           <button onclick="switchTab('avatar')" id="nav-avatar" class="nav-btn flex flex-col items-center justify-center w-1/5 py-1 rounded-xl text-slate-400 transition">
+               <i data-lucide="user-check" class="w-6 h-6 mb-0.5"></i>
+               <span class="text-[11px] font-bold">マイキャラ</span>
+           </button>
+       </nav>
+
+   </div>
+
+   <!-- カスタムモーダル（通知・トレーニング詳細・保護者画面用） -->
+   <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+       <div id="modal-box" class="bg-navy-900 border border-neon-blue/50 rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col shadow-neon-strong overflow-hidden transform transition-all">
+           <div class="flex justify-between items-center px-4 py-3 border-b border-navy-700 bg-navy-950">
+               <h3 id="modal-title" class="font-bold text-base text-neon-blue flex items-center gap-2">タイトル</h3>
+               <button onclick="closeModal()" class="p-1.5 rounded-lg bg-navy-800 text-slate-300 hover:text-white">
+                   <i data-lucide="x" class="w-5 h-5"></i>
+               </button>
+           </div>
+           <div id="modal-body" class="p-4 overflow-y-auto space-y-4 text-sm leading-relaxed">
+               <!-- モーダル中身 -->
+           </div>
+       </div>
+   </div>
+
+   <!-- トーストメッセージ（画面上部からふんわり表示） -->
+   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+       <div class="bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold text-sm px-5 py-3 rounded-full shadow-neon-strong flex items-center gap-2 border border-white/30">
+           <i data-lucide="sparkles" class="w-5 h-5 text-yellow-300"></i>
+           <span id="toast-msg">ミッションクリア！</span>
+       </div>
+   </div>
+
+   <script>
+       // ==========================================
+       // 1. アプリケーション状態とマスターデータ
+       // ==========================================
+       const STORAGE_KEY = 'my_body_quest_v1';
+
+       // 初期プロフィールと保存データ構造
+       const defaultState = {
+           profile: {
+               grade: '小学3年生',
+               gender: '男の子',
+               height: 140.0,
+               weight: 35.5,
+               kendoDaysPerWeek: 2,
+               goal: '韓国アイドルのような健康的で引き締まったしなやかな体',
+               dislikedFoods: ['野菜全般'],
+               favoriteFoods: ['じゃがいも', 'コーン', 'バナナ'],
+               drinkable: ['野菜・ビタミン系ジュース']
+           },
+           game: {
+               level: 1,
+               exp: 0,
+               totalMissionsDone: 0,
+               selectedOutfit: 'trainee',
+               unlockedOutfits: ['trainee']
+           },
+           today: {
+               date: new Date().toLocaleDateString('ja-JP'),
+               isKendoDay: false,
+               missions: {
+                   breakfast: false,
+                   water: false,
+                   core: false,
+                   favoriteFood: false,
+                   sleep: false
+               },
+               status: {
+                   energy: 75,     // 元気度
+                   muscle: 40,     // 筋トレ達成度
+                   meal: 50,       // 食事バランス
+                   water: 60,      // 水分補給
+                   sleep: 80       // 睡眠
+               },
+               meals: {
+                   morning: [],
+                   lunch: [],
+                   dinner: [],
+                   snack: []
+               },
+               completedTrainings: [],
+               waterCount: 2,
+               sleepHours: 9,
+               conditionNote: '元気いっぱい！'
+           },
+           growthRecords: [
+               { date: '2026-11-01', height: 139.5, weight: 35.2, memo: '剣道の素振りが速くなった' },
+               { date: '2026-12-01', height: 140.0, weight: 35.5, memo: '元気に毎日過ごせている' }
+           ],
+           historyLogs: [],
+           chatHistory: [
+               {
+                   sender: 'coach',
+                   text: 'やあ！キミの専属トレーナーの「ハル兄さん」だよ！韓国アイドルみたいにキレのあるかっこいい動きと、剣道で負けない強い体幹を一緒につくっていこう！何か聞きたいことはあるかな？'
+               }
+           ]
+       };
+
+       let appState = loadState();
+       let currentTab = 'home';
+       let selectedMealTime = 'morning';
+
+       // データの読み込み（日付が変わっていたら今日の記録をリセットしつつ経験値は保持）
+       function loadState() {
+           try {
+               const saved = localStorage.getItem(STORAGE_KEY);
+               if (saved) {
+                   const parsed = JSON.parse(saved);
+                   const todayStr = new Date().toLocaleDateString('ja-JP');
+                   if (parsed.today && parsed.today.date !== todayStr) {
+                       // 昨日の記録を履歴に保存
+                       parsed.historyLogs = parsed.historyLogs || [];
+                       parsed.historyLogs.unshift({
+                           date: parsed.today.date,
+                           meals: parsed.today.meals,
+                           trainings: parsed.today.completedTrainings,
+                           isKendoDay: parsed.today.isKendoDay,
+                           sleepHours: parsed.today.sleepHours
+                       });
+                       if (parsed.historyLogs.length > 30) parsed.historyLogs.pop();
+
+                       // 今日のデータをリセット
+                       parsed.today = {
+                           ...defaultState.today,
+                           date: todayStr
+                       };
+                   }
+                   return { ...defaultState, ...parsed };
+               }
+           } catch (e) {
+               console.error('データ読み込みエラー', e);
+           }
+           return JSON.parse(JSON.stringify(defaultState));
+       }
+
+       function saveState() {
+           try {
+               localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+               updateHeaderUI();
+           } catch (e) {
+               console.error('保存エラー', e);
+           }
+       }
+
+       // ==========================================
+       // 2. 食材マスターデータ（野菜が苦手でも安心なラインナップ）
+       // ==========================================
+       const FOODS = [
+           // たんぱく質
+           { id: 'egg', name: '卵', ruby: 'たまご', cat: 'protein', emoji: '🥚', nutrient: 'たんぱく質・ビタミン', role: '筋肉や強い体をつくる材料になるよ！', next: 'ご飯やパンと一緒に食べるとエネルギー満タン！', isFav: false },
+           { id: 'chicken', name: '鶏肉', ruby: 'とりにく', cat: 'protein', emoji: '🍗', nutrient: 'たんぱく質', role: 'しなやかで引き締まった筋肉をつくる王様だよ！', next: 'じゃがいもやご飯と組み合わせよう！', isFav: false },
+           { id: 'pork', name: '豚肉', ruby: 'ぶたにく', cat: 'protein', emoji: '🥩', nutrient: 'たんぱく質・ビタミンB1', role: '疲れを吹き飛ばして筋肉を育ててくれるよ！', next: 'バナナや野菜ジュースでビタミンをプラス！', isFav: false },
+           { id: 'beef', name: '牛肉', ruby: 'ぎゅうにく', cat: 'protein', emoji: '🍖', nutrient: 'たんぱく質・鉄分', role: '体に酸素を運んで、剣道でバテない体をつくるよ！', next: 'みかんやジュースと一緒だと鉄分が吸収されやすいよ！', isFav: false },
+           { id: 'fish', name: '魚', ruby: 'さかな', cat: 'protein', emoji: '🐟', nutrient: 'たんぱく質・カルシウム', role: '筋肉と骨を強くして、頭もスッキリ冴えるよ！', next: 'ご飯と一緒にしっかり食べよう！', isFav: false },
+           { id: 'tuna', name: 'ツナ', ruby: 'つな', cat: 'protein', emoji: '🥫', nutrient: 'たんぱく質・鉄分', role: '手軽に筋肉の材料とスタミナをチャージできるよ！', next: 'コーンと混ぜたり、おにぎりの具にしても最高！', isFav: false },
+           { id: 'natto', name: '納豆', ruby: 'なっとう', cat: 'protein', emoji: '🫘', nutrient: 'たんぱく質・鉄分・カルシウム', role: '骨も筋肉も強くするスーパーフードだよ！', next: 'ご飯と一緒に食べるとパワー倍増！', isFav: false },
+           { id: 'tofu', name: '豆腐', ruby: 'とうふ', cat: 'protein', emoji: '🧊', nutrient: 'たんぱく質・カルシウム', role: '消化が良くて、優しく筋肉と骨を育ててくれるよ！', next: 'お肉や魚のおかずと組み合わせてもいいね！', isFav: false },
+           { id: 'milk', name: '牛乳', ruby: 'ぎゅうにゅう', cat: 'protein', emoji: '🥛', nutrient: 'カルシウム・たんぱく質', role: '身長を伸ばし、剣道に負けない丈夫な骨をつくるよ！', next: 'バナナと一緒に飲むのもおすすめ！', isFav: false },
+           { id: 'yogurt', name: 'ヨーグルト', ruby: 'よーぐると', cat: 'protein', emoji: '🥣', nutrient: 'カルシウム・たんぱく質', role: 'お腹の調子を整えて、骨も強くしてくれるよ！', next: 'バナナやりんごを入れるとさらに栄養アップ！', isFav: false },
+           { id: 'cheese', name: 'チーズ', ruby: 'ちーず', cat: 'protein', emoji: '🧀', nutrient: 'カルシウム・たんぱく質', role: '少しの量で骨を育てるカルシウムがたっぷり！', next: 'パンやじゃがいもと相性バッチリ！', isFav: false },
+
+           // エネルギー（炭水化物）
+           { id: 'rice', name: 'ご飯', ruby: 'ごはん', cat: 'energy', emoji: '🍚', nutrient: '炭水化物（エネルギー）', role: 'ダンスや剣道で全力で動くためのガソリンだよ！', next: 'お肉・魚・卵など「たんぱく質」のおかずと食べよう！', isFav: false },
+           { id: 'bread', name: 'パン', ruby: 'ぱん', cat: 'energy', emoji: '🍞', nutrient: '炭水化物（エネルギー）', role: 'すばやく体と脳のエネルギーになってくれるよ！', next: '卵やチーズ、牛乳と一緒に食べるとバランス◎！', isFav: false },
+           { id: 'udon', name: 'うどん', ruby: 'うどん', cat: 'energy', emoji: '🍜', nutrient: '炭水化物（エネルギー）', role: 'お腹に優しく、運動前のエネルギー補給にぴったり！', next: '卵や鶏肉を入れると筋肉の材料もバッチリ！', isFav: false },
+           { id: 'potato', name: 'じゃがいも', ruby: 'じゃがいも', cat: 'energy', emoji: '🥔', nutrient: '炭水化物・ビタミンC', role: 'エネルギーになりつつ、体の調子も整えてくれる得意食材！', next: 'チーズやお肉と合わせると最強メニュー！', isFav: true },
+           { id: 'sweetpotato', name: 'さつまいも', ruby: 'さつまいも', cat: 'energy', emoji: '🍠', nutrient: '炭水化物・ビタミン・食物繊維', role: 'パワーが長持ちして、お腹もスッキリさせてくれるよ！', next: '牛乳やヨーグルトと一緒に食べると最高！', isFav: false },
+           { id: 'corn', name: 'コーン', ruby: 'こーん', cat: 'energy', emoji: '🌽', nutrient: '炭水化物・ビタミン', role: '大好きなコーンから元気に動くエネルギーがとれるよ！', next: 'ツナやバター、お肉と一緒に食べよう！', isFav: true },
+
+           // 果物・ビタミン
+           { id: 'banana', name: 'バナナ', ruby: 'ばなな', cat: 'vitamin', emoji: '🍌', nutrient: 'ビタミン・炭水化物', role: '食べてすぐパワーになる！アイドルも運動前に食べるよ！', next: '牛乳やヨーグルトと一緒に食べよう！', isFav: true },
+           { id: 'apple', name: 'りんご', ruby: 'りんご', cat: 'vitamin', emoji: '🍎', nutrient: 'ビタミン・ミネラル', role: '体の調子を整えて、疲れにくくしてくれるよ！', next: 'おやつの時間にぴったり！', isFav: false },
+           { id: 'mikan', name: 'みかん', ruby: 'みかん', cat: 'vitamin', emoji: '🍊', nutrient: 'ビタミンC', role: '風邪をひきにくくして、鉄分の吸収を助けてくれるよ！', next: 'お肉や魚の後に食べると効果アップ！', isFav: false },
+           { id: 'vegjuice', name: '野菜ジュース', ruby: 'やさいじゅーす', cat: 'vitamin', emoji: '🧃', nutrient: 'ビタミン・ミネラル', role: '野菜が苦手でも、飲むだけで体の調子を整えられるよ！', next: 'ご飯やおにぎりと一緒に飲もう！', isFav: true },
+           { id: 'vitjuice', name: 'ビタミン野菜ジュース', ruby: 'びたみんやさいじゅーす', cat: 'vitamin', emoji: '🥤', nutrient: 'たっぷりビタミン', role: '元気に動くためのビタミンをしっかりチャージできるね！', next: '朝ごはんやおやつの時間に飲もう！', isFav: true }
+       ];
+
+       // ==========================================
+       // 3. トレーニングメニュー（安全・自重・体幹・柔軟性）
+       // ==========================================
+       const TRAININGS = [
+           // 【体幹】
+           {
+               id: 'knee_plank',
+               category: 'core',
+               catName: '体幹',
+               name: '膝つきプランク',
+               ruby: 'ひざつきぷらんく',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '面を打つときに体がブレなくなり、まっすぐ力強く踏み込めるようになるよ！',
+               reps: '15秒キープ × 2回（間に30秒お休み）',
+               steps: [
+                   'うつぶせになり、ひじを肩の真下につきます。',
+                   'ひざを床につけたまま、おしりを浮かせて頭からひざまで一直線にします。',
+                   'お腹にギュッと力を入れて、息を止めずに15秒数えよう！'
+               ],
+               caution: '腰が反ったり、おしりが高く上がりすぎないように注意しよう。苦しくなったらすぐ休んでOK！',
+               svgType: 'plank'
+           },
+           {
+               id: 'bird_dog',
+               category: 'core',
+               catName: '体幹',
+               name: 'バードドッグ',
+               ruby: 'ばーどどっぐ',
+               time: '約3分',
+               unlockLv: 1,
+               kendoTip: '右手と左足を同時に動かすバランス感覚は、剣道の足さばきやダンスのキレにつながるよ！',
+               reps: '左右 5回ずつ（ゆっくり）',
+               steps: [
+                   '四つんばいになり、背中をまっすぐにします。',
+                   '右手と左足を、床と平行になるまでゆっくり伸ばします。',
+                   '2秒止まったらゆっくり戻し、反対側も同じようにやろう！'
+               ],
+               caution: 'グラグラしないように、お腹の真ん中を意識してゆっくり動かそう。',
+               svgType: 'birddog'
+           },
+           {
+               id: 'dead_bug',
+               category: 'core',
+               catName: '体幹',
+               name: 'デッドバグ',
+               ruby: 'でっどばぐ',
+               time: '約3分',
+               unlockLv: 2,
+               kendoTip: 'お腹の奥の筋肉（インナーマッスル）が強くなり、アイドルのようなキレイな立ち姿になるよ！',
+               reps: '左右 5回ずつ',
+               steps: [
+                   '仰向けに寝て、両手は天井へまっすぐ伸ばし、両足はひざを90度に曲げて持ち上げます。',
+                   '背中が床から浮かないようにお腹に力を入れます。',
+                   '右手と左足を床ギリギリまでゆっくり下ろし、元の位置に戻します。'
+               ],
+               caution: '腰と床の間にすき間ができないように、おへそを床に近づけるイメージで行おう！',
+               svgType: 'deadbug'
+           },
+
+           // 【お腹・姿勢】
+           {
+               id: 'belly_breath',
+               category: 'posture',
+               catName: 'お腹・姿勢',
+               name: '仰向け腹式呼吸',
+               ruby: 'あおむけふくしきこきゅう',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '発声や気合いを入れるときのお腹の使い方が上手になり、リラックス効果もあるよ！',
+               reps: '5回ゆっくり深呼吸',
+               steps: [
+                   '仰向けに寝てひざを立て、お腹の上に両手を乗せます。',
+                   '鼻から4秒かけて息を吸い、お腹を風船のように大きくふくらませます。',
+                   '口から6秒かけて息を吐きながら、お腹をぺたんこにしていきます。'
+               ],
+               caution: '肩に力が入らないようにリラックスして行おう。寝る前にもおすすめ！',
+               svgType: 'breath'
+           },
+           {
+               id: 'pelvis_tilt',
+               category: 'posture',
+               catName: 'お腹・姿勢',
+               name: '骨盤を安定させる運動',
+               ruby: 'こつばんをあんていさせるうんどう',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '中段の構えで腰がしっかり安定し、相手に押されてもふらつかなくなるよ！',
+               reps: '8回（ゆっくり）',
+               steps: [
+                   '仰向けに寝て両ひざを立てます。',
+                   '息を吐きながら、腰と床のすき間をなくすように骨盤を後ろに傾けます。',
+                   '息を吸いながら、元の自然な位置に戻します。'
+               ],
+               caution: '小さな動きで大丈夫！お腹の下の方に力が入るのを感じよう。',
+               svgType: 'pelvis'
+           },
+           {
+               id: 'back_stretch_up',
+               category: 'posture',
+               catName: 'お腹・姿勢',
+               name: '背中を伸ばす運動',
+               ruby: 'せなかをのばすうんどう',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '猫背を防いで、韓国アイドルのようにスッと背が高くカッコよく見える姿勢をつくるよ！',
+               reps: '3回（1回10秒）',
+               steps: [
+                   '足を肩幅に開いてまっすぐ立ち、両手の指を組んで頭の上にグーンと伸ばします。',
+                   '手のひらを天井に向けて、背骨を1つずつ上に引き上げるイメージで10秒キープ！',
+                   'ゆっくり腕を下ろしてリラックスします。'
+               ],
+               caution: '腰を後ろに反らしすぎず、真上に伸びる意識を持とう！',
+               svgType: 'reachup'
+           },
+
+           // 【下半身】
+           {
+               id: 'slow_squat',
+               category: 'lower',
+               catName: '下半身',
+               name: 'ゆっくりスクワット',
+               ruby: 'ゆっくりすくわっと',
+               time: '約3分',
+               unlockLv: 1,
+               kendoTip: '剣道の「踏み込み」のバネが強くなり、ダンスのジャンプやステップも軽やかになるよ！',
+               reps: '6回 × 2セット',
+               steps: [
+                   '足を肩幅より少し広めに開き、つま先は少し外側に向けます。',
+                   '後ろのイスに座るイメージで、3秒かけてゆっくりおしりを下げます。',
+                   '太ももが床と平行になる手前で止め、2秒かけてゆっくり立ち上がります。'
+               ],
+               caution: 'ひざがつま先より前に出すぎないように、おしりを後ろに引くのがポイント！',
+               svgType: 'squat'
+           },
+           {
+               id: 'hip_lift',
+               category: 'lower',
+               catName: '下半身',
+               name: 'ヒップリフト',
+               ruby: 'ひっぷりふと',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: 'おしりと太ももの裏側を鍛えて、素早い前へのダッシュ力を高めるよ！',
+               reps: '8回（上で2秒ストップ）',
+               steps: [
+                   '仰向けに寝て、両ひざを90度に立てます。腕は体の横に置きます。',
+                   'おしりに力を入れて、肩からひざまでが一直線になるまでおしりを持ち上げます。',
+                   '2秒キープしてから、ゆっくりおしりを下ろします。'
+               ],
+               caution: '腰を反らしすぎないように、おしりの筋肉を使うことを意識しよう。',
+               svgType: 'hiplift'
+           },
+           {
+               id: 'one_leg_stand',
+               category: 'lower',
+               catName: '下半身',
+               name: '片足立ちバランス',
+               ruby: 'かたあしだちばらんす',
+               time: '約2分',
+               unlockLv: 2,
+               kendoTip: '片足になった瞬間のバランスが良くなり、剣道の打ち終わりやターンの軸が安定するよ！',
+               reps: '左右 15秒ずつ × 2回',
+               steps: [
+                   'まっすぐ立ち、両手を腰に当てます。',
+                   '片方の足を床から離し、太ももが床と平行になるくらいまで持ち上げます。',
+                   '遠くの1点を見つめながら15秒キープ！反対足もやろう。'
+               ],
+               caution: 'ふらついたら壁の近くで行い、すぐに手をつけるようにしておこう。',
+               svgType: 'oneleg'
+           },
+
+           // 【柔軟性】
+           {
+               id: 'hip_stretch',
+               category: 'flex',
+               catName: '柔軟性',
+               name: '股関節ストレッチ',
+               ruby: 'こかんせつすとれっち',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '股関節が柔らかくなると、剣道の構えが低く安定し、大きな歩幅で動けるようになるよ！',
+               reps: '20秒キープ × 2回',
+               steps: [
+                   '床に座り、両足の裏と裏を合わせてかかとを体に近づけます。',
+                   '背筋をピンと伸ばしたまま、ゆっくり体を前に倒します。',
+                   '痛気持ちいいところで20秒深呼吸しよう！'
+               ],
+               caution: '反動をつけてグイグイ押さず、息を吐きながらじわ〜っと伸ばそう。',
+               svgType: 'butterfly'
+           },
+           {
+               id: 'thigh_stretch',
+               category: 'flex',
+               catName: '柔軟性',
+               name: '太ももストレッチ',
+               ruby: 'ふとももすとれっち',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '剣道の練習後にやると足の疲れがスッキリ取れて、ケガの予防にもなるよ！',
+               reps: '左右 15秒ずつ',
+               steps: [
+                   '片手で壁やイスにつかまって立ちます。',
+                   '反対の手で同じ側の足の甲を持ち、かかとをおしりに近づけます。',
+                   '太ももの前側が伸びているのを感じながら15秒キープ！'
+               ],
+               caution: 'ひざが痛いときは無理をせず、できる範囲でゆっくり伸ばそう。',
+               svgType: 'thigh'
+           },
+           {
+               id: 'calf_stretch',
+               category: 'flex',
+               catName: '柔軟性',
+               name: 'ふくらはぎストレッチ',
+               ruby: 'ふくらはぎすとれっち',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: 'アキレス腱とふくらはぎを守り、剣道の素早い踏み込みを助ける大切なストレッチだよ！',
+               reps: '左右 15秒ずつ',
+               steps: [
+                   '壁に両手をつき、片足を大きく後ろに引きます。',
+                   '後ろ足のかかとを床にしっかりつけたまま、前のひざをゆっくり曲げます。',
+                   'ふくらはぎが気持ちよく伸びるところで15秒キープ！'
+               ],
+               caution: '後ろ足のつま先が外を向かないよう、まっすぐ前に向けよう。',
+               svgType: 'calf'
+           },
+           {
+               id: 'shoulder_blade',
+               category: 'flex',
+               catName: '柔軟性',
+               name: '肩甲骨を動かす運動',
+               ruby: 'けんこうこつをうごかすうんどう',
+               time: '約2分',
+               unlockLv: 1,
+               kendoTip: '竹刀を振り下ろすスピードがアップ！ダンスの腕の動きも大きくしなやかになるよ！',
+               reps: '前回し 8回・後ろ回し 8回',
+               steps: [
+                   '両手の指先をそれぞれの肩に軽く乗せます。',
+                   'ひじで大きな円を描くように、前から後ろへ8回ゆっくり回します。',
+                   '次に後ろから前へ8回回します。背中の骨が動くのを感じよう！'
+               ],
+               caution: '首や肩に力が入りすぎないよう、大きくゆったり回そう。',
+               svgType: 'shoulder'
+           }
+       ];
+
+       // キャラクター衣装データ
+       const OUTFITS = [
+           { id: 'trainee', name: 'サイバー練習着', unlockLv: 1, color: '#00f0ff', badge: 'ROOKIE', desc: '動きやすい未来のトレーニングウェア！' },
+           { id: 'idol_blue', name: 'K-POPステージ衣装', unlockLv: 2, color: '#38bdf8', badge: 'IDOL STYLE', desc: '光り輝くブルーのジャケットスタイル！' },
+           { id: 'kendo_neo', name: 'ネオ剣道着スタイル', unlockLv: 3, color: '#818cf8', badge: 'SAMURAI', desc: '伝統の剣道と未来デザインが合体！' },
+           { id: 'ace_silver', name: 'プラチナ・エーススーツ', unlockLv: 5, color: '#e2e8f0', badge: 'PLATINUM ACE', desc: '努力を続けたキミだけの特別なスーツ！' }
+       ];
+
+       // ==========================================
+       // 4. SVGイラスト生成（姿勢ガイド＆アバター）
+       // ==========================================
+       function getExerciseSVG(type) {
+           const stroke = "#00f0ff";
+           const fillBody = "#1e3a8a";
+           const floor = `<line x1="20" y1="115" x2="220" y2="115" stroke="#334155" stroke-width="3" stroke-linecap="round"/>`;
+
+           const svgs = {
+               plank: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <!-- 膝つきプランク姿勢 -->
+                   <circle cx="65" cy="70" r="10" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M75 75 L135 82 L175 112" fill="none" stroke="${stroke}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M80 77 L75 112 L95 112" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M175 112 L195 102" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">頭からひざまで一直線！</text>
+               </svg>`,
+               birddog: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="80" cy="60" r="10" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M88 66 L145 66" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+                   <path d="M92 66 L92 112" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M145 66 L145 112" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M85 62 L40 58" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 2"/>
+                   <path d="M145 66 L195 62" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 2"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">右手と左足をまっすぐ伸ばす！</text>
+               </svg>`,
+               deadbug: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="65" cy="102" r="10" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M76 106 L145 106" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+                   <path d="M90 104 L90 62" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                   <path d="M145 106 L145 72 L175 72" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M145 106 L195 95" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 2"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">腰を床につけたまま動かそう！</text>
+               </svg>`,
+               breath: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="60" cy="102" r="10" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M72 106 L135 106 L160 75 L180 112" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <ellipse cx="105" cy="96" rx="16" ry="8" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="3 2"/>
+                   <path d="M105 84 L105 68 M100 73 L105 68 L110 73" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">お腹を風船みたいにふくらませよう！</text>
+               </svg>`,
+               pelvis: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="60" cy="102" r="10" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M72 106 L135 106 L160 75 L180 112" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <circle cx="132" cy="104" r="12" fill="none" stroke="#facc15" stroke-width="2"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">腰のすき間をなくすイメージ！</text>
+               </svg>`,
+               reachup: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="120" cy="52" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M120 62 L120 88 M120 88 L112 112 M120 88 L128 112" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M120 65 L112 30 M120 65 L128 30" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                   <text x="120" y="18" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">天井に向かってグーンと伸びる！</text>
+               </svg>`,
+               squat: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="105" cy="48" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M108 58 L128 82 L102 88 L108 112" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M110 64 L78 66" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                   <text x="120" y="22" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">後ろのイスに座るようにゆっくり！</text>
+               </svg>`,
+               hiplift: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="65" cy="102" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M75 106 L142 76 L168 112" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M135 95 L135 82" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">肩からひざまで一直線にアップ！</text>
+               </svg>`,
+               oneleg: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="120" cy="40" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M120 50 L120 80 L120 112" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M120 80 L142 80 L142 100" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M108 62 L132 62" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                   <text x="120" y="20" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">まっすぐ立って15秒キープ！</text>
+               </svg>`,
+               butterfly: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="120" cy="58" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M120 68 L120 98" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M120 98 L95 108 L120 112 L145 108 Z" fill="none" stroke="#facc15" stroke-width="4" stroke-linejoin="round"/>
+                   <text x="120" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">背筋を伸ばして股関節を広げよう！</text>
+               </svg>`,
+               thigh: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="120" cy="40" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M120 50 L120 80 L120 112" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M120 80 L124 98 L134 80" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                   <text x="120" y="20" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">太ももの前を気持ちよく伸ばそう！</text>
+               </svg>`,
+               calf: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <line x1="70" y1="30" x2="70" y2="115" stroke="#475569" stroke-width="4"/>
+                   <circle cx="105" cy="52" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M108 62 L125 85 L105 92 L105 112" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                   <path d="M125 85 L158 112" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+                   <path d="M108 65 L72 62" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                   <text x="135" y="25" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">後ろ足のかかとを床につけよう！</text>
+               </svg>`,
+               shoulder: `<svg viewBox="0 0 240 130" class="w-full h-32 bg-navy-950 rounded-xl border border-navy-700">
+                   ${floor}
+                   <circle cx="120" cy="48" r="9" fill="${fillBody}" stroke="${stroke}" stroke-width="2.5"/>
+                   <path d="M120 58 L120 92 L112 112 M120 92 L128 112" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+                   <circle cx="96" cy="64" r="12" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="4 2"/>
+                   <circle cx="144" cy="64" r="12" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="4 2"/>
+                   <text x="120" y="22" fill="#93c5fd" font-size="11" text-anchor="middle" font-weight="bold">ひじで大きな円を描いて回そう！</text>
+               </svg>`
+           };
+           return svgs[type] || svgs.plank;
+       }
+
+       // アバターキャラクターSVG（衣装反映）
+       function getAvatarSVG(outfitId) {
+           const outfit = OUTFITS.find(o => o.id === outfitId) || OUTFITS[0];
+           const accent = outfit.color;
+           const isKendo = outfitId === 'kendo_neo';
+           const isIdol = outfitId === 'idol_blue' || outfitId === 'ace_silver';
+
+           return `
+           <svg viewBox="0 0 200 220" class="w-36 h-40 mx-auto animate-float drop-shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+               <!-- 背景サイバーリング -->
+               <circle cx="100" cy="110" r="85" fill="none" stroke="${accent}" stroke-width="1.5" stroke-dasharray="8 4" opacity="0.5"/>
+               <circle cx="100" cy="110" r="72" fill="rgba(15, 31, 61, 0.6)" stroke="${accent}" stroke-width="1"/>
+
+               <!-- 髪（韓国アイドル風マッシュ・センターパート） -->
+               <path d="M68 68 C65 40, 135 40, 132 68 C135 78, 128 84, 125 75 C120 60, 105 58, 100 68 C95 58, 80 60, 75 75 C72 84, 65 78, 68 68 Z" fill="#1e293b" stroke="${accent}" stroke-width="1.5"/>
+
+               <!-- 顔 -->
+               <path d="M76 66 C76 92, 124 92, 124 66 C124 55, 76 55, 76 66 Z" fill="#fde68a"/>
+               <!-- キリッとした目と笑顔 -->
+               <circle cx="90" cy="72" r="2.8" fill="#0f172a"/>
+               <circle cx="110" cy="72" r="2.8" fill="#0f172a"/>
+               <path d="M85 67 L94 68 M106 68 L115 67" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+               <path d="M94 81 Q100 86 106 81" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+
+               <!-- 体（衣装別デザイン） -->
+               ${isKendo ? `
+                   <!-- ネオ剣道着 -->
+                   <path d="M72 96 L128 96 L136 145 L64 145 Z" fill="#0f172a" stroke="${accent}" stroke-width="2"/>
+                   <path d="M88 96 L100 116 L112 96" fill="none" stroke="${accent}" stroke-width="2.5"/>
+                   <path d="M66 145 L134 145 L140 190 L60 190 Z" fill="#1e1b4b" stroke="${accent}" stroke-width="1.5"/>
+                   <line x1="100" y1="145" x2="100" y2="190" stroke="${accent}" stroke-width="1.5"/>
+               ` : `
+                   <!-- スタイリッシュジャケット / 練習着 -->
+                   <path d="M72 96 L128 96 L134 146 L66 146 Z" fill="#0f172a" stroke="${accent}" stroke-width="2"/>
+                   <path d="M90 96 L100 146 L110 96" fill="${accent}" opacity="0.25"/>
+                   <line x1="100" y1="96" x2="100" y2="146" stroke="${accent}" stroke-width="2"/>
+                   ${isIdol ? `<circle cx="84" cy="112" r="3" fill="#facc15"/><circle cx="116" cy="112" r="3" fill="#facc15"/>` : ''}
+                   <!-- スリムパンツ -->
+                   <path d="M74 146 L96 146 L94 195 L76 195 Z" fill="#1e293b" stroke="${accent}" stroke-width="1.5"/>
+                   <path d="M104 146 L126 146 L124 195 L106 195 Z" fill="#1e293b" stroke="${accent}" stroke-width="1.5"/>
+               `}
+
+               <!-- 腕 -->
+               <path d="M72 98 L54 132 L64 138 L76 112" fill="#0f172a" stroke="${accent}" stroke-width="2" stroke-linejoin="round"/>
+               <path d="M128 98 L146 132 L136 138 L124 112" fill="#0f172a" stroke="${accent}" stroke-width="2" stroke-linejoin="round"/>
+
+               <!-- バッジテキスト -->
+               <rect x="65" y="198" width="70" height="16" rx="8" fill="#081226" stroke="${accent}" stroke-width="1"/>
+               <text x="100" y="209" fill="${accent}" font-size="8" font-family="Orbitron" font-weight="bold" text-anchor="middle">${outfit.badge}</text>
+           </svg>`;
+       }
+
+       // ==========================================
+       // 5. ゲーム進行・経験値・トースト通知ロジック
+       // ==========================================
+       function showToast(msg) {
+           const toast = document.getElementById('toast');
+           document.getElementById('toast-msg').textContent = msg;
+           toast.classList.remove('opacity-0', '-translate-y-4');
+           toast.classList.add('opacity-100', 'translate-y-0');
+           setTimeout(() => {
+               toast.classList.remove('opacity-100', 'translate-y-0');
+               toast.classList.add('opacity-0', '-translate-y-4');
+           }, 2600);
+       }
+
+       function addExp(amount, reasonText) {
+           const oldLevel = appState.game.level;
+           appState.game.exp += amount;
+           appState.game.totalMissionsDone += 1;
+
+           // レベルアップ計算（100EXPごとにレベルアップ）
+           const newLevel = Math.floor(appState.game.exp / 100) + 1;
+           appState.game.level = newLevel;
+
+           // 衣装の解放チェック
+           OUTFITS.forEach(o => {
+               if (newLevel >= o.unlockLv && !appState.game.unlockedOutfits.includes(o.id)) {
+                   appState.game.unlockedOutfits.push(o.id);
+               }
+           });
+
+           saveState();
+
+           if (newLevel > oldLevel) {
+               showModal(
+                   '🎉 LEVEL UP!! レベルアップ！',
+                   `<div class="text-center space-y-4 py-2">
+                       <div class="inline-block px-4 py-1 rounded-full bg-neon-blue/20 border border-neon-blue text-neon-blue font-cyber font-bold text-lg">
+                           LEVEL ${oldLevel} ➔ LEVEL ${newLevel}
+                       </div>
+                       <p class="text-base font-bold text-white">おめでとう！毎日の健康的な習慣がキミを強くしているよ！</p>
+                       <p class="text-xs text-slate-300">新しいトレーニングやマイキャラの衣装が解放されたかチェックしてみよう！</p>
+                       <button onclick="closeModal(); renderCurrentTab();" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-neon-blue text-navy-950 font-extrabold text-base shadow-neon">
+                           やったね！つづける
+                       </button>
+                   </div>`
+               );
+           } else {
+               showToast(`${reasonText} (+${amount} EXP)`);
+           }
+       }
+
+       function getRankTitle(level) {
+           if (level >= 5) return 'プラチナ・スター';
+           if (level >= 3) return 'ネオ・剣士ダンサー';
+           if (level >= 2) return 'シャイニング・ホープ';
+           return 'ルーキー・ダンサー';
+       }
+
+       function updateHeaderUI() {
+           const lv = appState.game.level;
+           const expInLevel = appState.game.exp % 100;
+           document.getElementById('header-level').textContent = lv;
+           document.getElementById('header-rank').textContent = getRankTitle(lv);
+           document.getElementById('header-exp').textContent = expInLevel;
+           document.getElementById('header-next-exp').textContent = 100;
+           document.getElementById('header-exp-bar').style.width = `${expInLevel}%`;
+       }
+
+       // ステータス値の再計算（食事・運動・水分・睡眠から算出）
+       function recalculateStatus() {
+           const t = appState.today;
+           const totalMeals = t.meals.morning.length + t.meals.lunch.length + t.meals.dinner.length + t.meals.snack.length;
+
+           // 食事バランス（食べた数に応じて最大100）
+           t.status.meal = Math.min(100, 30 + totalMeals * 12);
+
+           // 筋トレ達成度（剣道の日は休息も達成とみなす）
+           if (t.isKendoDay) {
+               t.status.muscle = 100;
+           } else {
+               t.status.muscle = Math.min(100, 20 + t.completedTrainings.length * 30);
+           }
+
+           // 水分補給
+           t.status.water = Math.min(100, t.waterCount * 20);
+
+           // 睡眠
+           t.status.sleep = Math.min(100, Math.round((t.sleepHours / 9.5) * 100));
+
+           // 元気度（全体の平均＋ボーナス）
+           const avg = Math.round((t.status.meal + t.status.muscle + t.status.water + t.status.sleep) / 4);
+           t.status.energy = Math.min(100, avg + 10);
+       }
+
+       // ==========================================
+       // 6. タブ切り替えと画面描画ロジック
+       // ==========================================
+       function switchTab(tabName) {
+           currentTab = tabName;
+           document.querySelectorAll('.nav-btn').forEach(btn => {
+               btn.classList.remove('text-neon-blue', 'bg-navy-800/80');
+               btn.classList.add('text-slate-400');
+           });
+           const activeBtn = document.getElementById(`nav-${tabName}`);
+           if (activeBtn) {
+               activeBtn.classList.remove('text-slate-400');
+               activeBtn.classList.add('text-neon-blue', 'bg-navy-800/80');
+           }
+           renderCurrentTab();
+           window.scrollTo({ top: 0, behavior: 'smooth' });
+       }
+
+       function renderCurrentTab() {
+           recalculateStatus();
+           const main = document.getElementById('main-content');
+           if (currentTab === 'home') renderHome(main);
+           else if (currentTab === 'meal') renderMeal(main);
+           else if (currentTab === 'train') renderTrain(main);
+           else if (currentTab === 'coach') renderCoach(main);
+           else if (currentTab === 'avatar') renderAvatar(main);
+           lucide.createIcons();
+       }
+
+       // ------------------------------------------
+       // 画面1：ホーム画面（ミッション＆ステータス）
+       // ------------------------------------------
+       function renderHome(container) {
+           const t = appState.today;
+           const missionList = [
+               { key: 'breakfast', title: '朝ごはんを食べよう', desc: '1日のエネルギーをチャージ！', exp: 25, icon: 'sunrise' },
+               { key: 'water', title: '水をこまめに飲もう', desc: 'コップ5はい目標（いま ' + t.waterCount + ' はい）', exp: 20, icon: 'droplets' },
+               { key: 'core', title: t.isKendoDay ? '剣道の準備運動＆休息をしよう' : '体幹・ストレッチをしよう', desc: t.isKendoDay ? '剣道の日は無理せずケア！' : '1日5分でかっこいい姿勢に！', exp: 30, icon: 'zap' },
+               { key: 'favoriteFood', title: '好きな食材から栄養をとろう', desc: 'じゃがいも・コーン・バナナ・ジュースなどOK！', exp: 25, icon: 'star' },
+               { key: 'sleep', title: 'ぐっすりしっかり寝よう', desc: '寝ている間に体が大きく成長するよ！', exp: 25, icon: 'moon' }
+           ];
+
+           const statusBars = [
+               { label: '元気度', val: t.status.energy, color: 'from-yellow-400 to-amber-500', icon: 'sparkles' },
+               { label: '筋トレ・運動達成度', val: t.status.muscle, color: 'from-neon-blue to-blue-500', icon: 'flame' },
+               { label: '食事バランス', val: t.status.meal, color: 'from-emerald-400 to-teal-500', icon: 'utensils' },
+               { label: '水分補給', val: t.status.water, color: 'from-cyan-400 to-sky-500', icon: 'droplet' },
+               { label: '睡眠・休息', val: t.status.sleep, color: 'from-indigo-400 to-purple-500', icon: 'moon' }
+           ];
+
+           container.innerHTML = `
+               <!-- 剣道モード切り替えスイッチ -->
+               <div class="bg-gradient-to-r from-navy-800 to-navy-900 border ${t.isKendoDay ? 'border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.25)]' : 'border-navy-700'} rounded-2xl p-3.5 flex items-center justify-between">
+                   <div class="flex items-center gap-3">
+                       <div class="w-10 h-10 rounded-xl ${t.isKendoDay ? 'bg-amber-400/20 text-amber-300' : 'bg-navy-700 text-neon-blue'} flex items-center justify-center">
+                           <i data-lucide="swords" class="w-6 h-6"></i>
+                       </div>
+                       <div>
+                           <div class="font-bold text-sm text-white">今日は<ruby>剣道<rt>けんどう</rt></ruby>の日かな？</div>
+                           <div class="text-xs text-slate-300">${t.isKendoDay ? '【剣道の日】筋トレはお休みしてケアしよう！' : '【おうちの日】5分体幹トレに挑戦できるよ！'}</div>
+                       </div>
+                   </div>
+                   <button onclick="toggleKendoDay()" class="px-3.5 py-2 rounded-xl font-bold text-xs transition active:scale-95 ${t.isKendoDay ? 'bg-amber-400 text-navy-950' : 'bg-navy-700 text-neon-blue border border-neon-blue/40'}">
+                       ${t.isKendoDay ? '剣道の日 ON' : 'OFF (切替)'}
+                   </button>
+               </div>
+
+               <!-- 今日のステータス（ゲームのステータス画面風） -->
+               <section class="bg-navy-900/90 border border-neon-blue/40 rounded-2xl p-4 glow-card">
+                   <div class="flex items-center justify-between mb-3">
+                       <h2 class="font-bold text-base text-white flex items-center gap-2">
+                           <i data-lucide="activity" class="w-5 h-5 text-neon-blue"></i>
+                           <span><ruby>今日<rt>きょう</rt></ruby>のボディ・ステータス</span>
+                       </h2>
+                       <span class="text-[11px] font-cyber text-neon-blue bg-neon-blue/10 px-2 py-0.5 rounded-md border border-neon-blue/30">CONDITION</span>
+                   </div>
+
+                   <div class="space-y-3">
+                       ${statusBars.map(s => `
+                           <div>
+                               <div class="flex justify-between items-center text-xs mb-1">
+                                   <span class="font-bold text-slate-200 flex items-center gap-1.5">
+                                       <i data-lucide="${s.icon}" class="w-3.5 h-3.5 text-neon-blue"></i>
+                                       ${s.label}
+                                   </span>
+                                   <span class="font-cyber font-bold text-white">${s.val}%</span>
+                               </div>
+                               <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden border border-navy-700">
+                                   <div class="h-full bg-gradient-to-r ${s.color} rounded-full transition-all duration-500" style="width: ${s.val}%"></div>
+                               </div>
+                           </div>
+                       `).join('')}
+                   </div>
+
+                   <!-- かんたん水分ボタン -->
+                   <div class="mt-4 pt-3 border-t border-navy-700/80 flex items-center justify-between">
+                       <span class="text-xs text-slate-300">💧 お水・お茶を飲んだらタップ！</span>
+                       <button onclick="addWater()" class="bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-cyan-300 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 active:scale-95 transition">
+                           <i data-lucide="plus" class="w-4 h-4"></i>
+                           <span>コップ1ぱい (${t.waterCount}はい)</span>
+                       </button>
+                   </div>
+               </section>
+
+               <!-- 今日のミッション -->
+               <section class="space-y-2.5">
+                   <div class="flex items-center justify-between px-1">
+                       <h2 class="font-bold text-base text-white flex items-center gap-2">
+                           <i data-lucide="target" class="w-5 h-5 text-neon-blue"></i>
+                           <span><ruby>今日<rt>きょう</rt></ruby>のミッション</span>
+                       </h2>
+                       <span class="text-xs text-neon-blue font-bold">タップでクリア！</span>
+                   </div>
+
+                   <div class="space-y-2.5">
+                       ${missionList.map(m => {
+                           const done = t.missions[m.key];
+                           return `
+                           <button onclick="toggleMission('${m.key}', ${m.exp}, '${m.title}')" class="w-full text-left p-3.5 rounded-2xl border transition active:scale-[0.98] flex items-center justify-between ${done ? 'bg-blue-950/60 border-neon-blue/60' : 'bg-navy-900 border-navy-700 hover:border-neon-blue/40'}">
+                               <div class="flex items-center gap-3">
+                                   <div class="w-10 h-10 rounded-xl flex items-center justify-center ${done ? 'bg-neon-blue text-navy-950 shadow-neon' : 'bg-navy-800 text-slate-300'}">
+                                       <i data-lucide="${done ? 'check' : m.icon}" class="w-6 h-6"></i>
+                                   </div>
+                                   <div>
+                                       <div class="font-bold text-sm ${done ? 'text-neon-blue line-through opacity-90' : 'text-white'}">${m.title}</div>
+                                       <div class="text-xs text-slate-400 mt-0.5">${m.desc}</div>
+                                   </div>
+                               </div>
+                               <div class="text-right ml-2">
+                                   <span class="inline-block font-cyber font-bold text-xs px-2.5 py-1 rounded-lg ${done ? 'bg-neon-blue/20 text-neon-blue' : 'bg-navy-800 text-amber-300 border border-amber-400/30'}">
+                                       ${done ? 'CLEAR!' : `+${m.exp} EXP`}
+                                   </span>
+                               </div>
+                           </button>
+                           `;
+                       }).join('')}
+                   </div>
+               </section>
+           `;
+       }
+
+       function toggleKendoDay() {
+           appState.today.isKendoDay = !appState.today.isKendoDay;
+           saveState();
+           renderCurrentTab();
+           if (appState.today.isKendoDay) {
+               showToast('剣道の日モードON！準備運動と水分補給を大事にしよう！');
+           }
+       }
+
+       function addWater() {
+           appState.today.waterCount += 1;
+           if (appState.today.waterCount >= 5 && !appState.today.missions.water) {
+               appState.today.missions.water = true;
+               addExp(20, '水分補給ミッションクリア！');
+           } else {
+               showToast(`水分チャージ！今日 ${appState.today.waterCount} はい目！`);
+           }
+           saveState();
+           renderCurrentTab();
+       }
+
+       function toggleMission(key, exp, title) {
+           if (appState.today.missions[key]) {
+               showToast('このミッションはすでにクリア済みだよ！すごいね！');
+               return;
+           }
+           appState.today.missions[key] = true;
+           if (key === 'water' && appState.today.waterCount < 5) {
+               appState.today.waterCount = 5;
+           }
+           addExp(exp, `${title} クリア！`);
+           renderCurrentTab();
+       }
+
+       // ------------------------------------------
+       // 画面2：ごはん＆栄養アドバイス画面
+       // ------------------------------------------
+       function renderMeal(container) {
+           const mealTimes = [
+               { id: 'morning', label: '朝ごはん', icon: 'sunrise' },
+               { id: 'lunch', label: '昼ごはん', icon: 'sun' },
+               { id: 'dinner', label: '夜ごはん', icon: 'moon' },
+               { id: 'snack', label: 'おやつ', icon: 'cookie' }
+           ];
+
+           const currentMealList = appState.today.meals[selectedMealTime] || [];
+
+           // 今日の全食事から摂取した栄養素を分析
+           const allEatenIds = [
+               ...appState.today.meals.morning,
+               ...appState.today.meals.lunch,
+               ...appState.today.meals.dinner,
+               ...appState.today.meals.snack
+           ];
+           const eatenFoods = allEatenIds.map(id => FOODS.find(f => f.id === id)).filter(Boolean);
+           const hasProtein = eatenFoods.some(f => f.cat === 'protein');
+           const hasEnergy = eatenFoods.some(f => f.cat === 'energy');
+           const hasVitamin = eatenFoods.some(f => f.cat === 'vitamin');
+           const hasCalcium = eatenFoods.some(f => ['milk', 'yogurt', 'cheese', 'fish', 'tofu', 'natto'].includes(f.id));
+
+           // ポジティブなアドバイス生成
+           let adviceMessages = [];
+           if (eatenFoods.length === 0) {
+               adviceMessages.push('食べたものを下のボタンからタップして教えてね！苦手な野菜がなくても大丈夫だよ！');
+           } else {
+               if (hasEnergy) adviceMessages.push('⚡ 今日も元気に動くためのエネルギーをチャージできたね！');
+               if (hasProtein) adviceMessages.push('💪 筋肉や強い体の材料になる「たんぱく質」もしっかり食べられたね！');
+               if (hasVitamin) adviceMessages.push('✨ 果物やジュースから、体の調子を整えるビタミンがとれたね！');
+               if (!hasCalcium) adviceMessages.push('🦴 次は牛乳・ヨーグルト・チーズなどで「カルシウム」をプラスすると骨がもっと喜ぶよ！');
+               else if (!hasProtein) adviceMessages.push('🥚 次は卵・お肉・魚などの「たんぱく質」を食べてみよう！');
+               else if (!hasVitamin) adviceMessages.push('🍌 バナナやビタミン野菜ジュースを飲むと、さらにパーフェクトだよ！');
+           }
+
+           const categories = [
+               { id: 'protein', title: 'たんぱく質（筋肉・体の成長）', color: 'text-rose-400 border-rose-500/40 bg-rose-950/20' },
+               { id: 'energy', title: 'エネルギー（動くパワー・炭水化物）', color: 'text-amber-300 border-amber-500/40 bg-amber-950/20' },
+               { id: 'vitamin', title: '果物・ビタミン（体の調子を整える）', color: 'text-emerald-300 border-emerald-500/40 bg-emerald-950/20' }
+           ];
+
+           container.innerHTML = `
+               <!-- ポジティブ栄養アドバイスカード -->
+               <div class="bg-gradient-to-br from-navy-800 to-navy-900 border border-neon-blue/50 rounded-2xl p-4 shadow-neon">
+                   <div class="flex items-center gap-2 text-neon-blue font-bold text-sm mb-2">
+                       <i data-lucide="sparkles" class="w-5 h-5"></i>
+                       <span>ハル兄さんの<ruby>栄養<rt>えいよう</rt></ruby>チェック</span>
+                   </div>
+                   <div class="space-y-1.5 text-xs sm:text-sm text-white leading-relaxed">
+                       ${adviceMessages.map(m => `<p class="bg-navy-950/70 rounded-xl px-3 py-2 border border-navy-700">${m}</p>`).join('')}
+                   </div>
+               </div>
+
+               <!-- 朝・昼・夜・おやつ 切り替えタブ -->
+               <div class="grid grid-cols-4 gap-1.5 bg-navy-900 p-1.5 rounded-2xl border border-navy-700">
+                   ${mealTimes.map(mt => {
+                       const count = appState.today.meals[mt.id].length;
+                       const active = selectedMealTime === mt.id;
+                       return `
+                       <button onclick="selectMealTime('${mt.id}')" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center transition ${active ? 'bg-neon-blue text-navy-950 font-extrabold shadow-neon' : 'text-slate-300 hover:bg-navy-800'}">
+                           <span class="text-xs">${mt.label}</span>
+                           <span class="text-[10px] mt-0.5 ${active ? 'text-navy-900' : 'text-neon-blue'}">${count}こ登録</span>
+                       </button>
+                       `;
+                   }).join('')}
+               </div>
+
+               <!-- 選択中の時間帯に食べたものリスト -->
+               <div class="bg-navy-900/80 border border-navy-700 rounded-2xl p-3">
+                   <div class="text-xs font-bold text-slate-300 mb-2 flex justify-between">
+                       <span>【${mealTimes.find(m => m.id === selectedMealTime).label}】に食べたもの（タップで削除）</span>
+                   </div>
+                   ${currentMealList.length === 0 ? `
+                       <p class="text-xs text-slate-400 text-center py-2">まだ登録されていないよ。下からタップしてね！</p>
+                   ` : `
+                       <div class="flex flex-wrap gap-2">
+                           ${currentMealList.map((foodId, idx) => {
+                               const f = FOODS.find(item => item.id === foodId);
+                               if (!f) return '';
+                               return `
+                               <button onclick="removeFoodFromMeal(${idx})" class="bg-blue-900/60 border border-neon-blue/50 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 active:scale-95">
+                                   <span>${f.emoji}</span>
+                                   <span>${f.name}</span>
+                                   <i data-lucide="x" class="w-3.5 h-3.5 text-slate-300"></i>
+                               </button>
+                               `;
+                           }).join('')}
+                       </div>
+                   `}
+               </div>
+
+               <!-- 食材選択パネル（タップするだけで登録＆栄養解説表示） -->
+               <div class="space-y-4">
+                   <div class="text-xs text-slate-300 px-1">
+                       👇 食べたものをタップすると、どんな栄養があるか教えてくれるよ！<br>
+                       <span class="text-amber-300">★マーク</span>はキミが得意な食材・飲み物だよ！
+                   </div>
+
+                   ${categories.map(cat => `
+                       <div class="space-y-2">
+                           <h3 class="font-bold text-xs px-2.5 py-1 rounded-lg border inline-block ${cat.color}">${cat.title}</h3>
+                           <div class="grid grid-cols-3 gap-2">
+                               ${FOODS.filter(f => f.cat === cat.id).map(food => `
+                                   <button onclick="addFoodToMeal('${food.id}')" class="relative bg-navy-900 hover:bg-navy-800 border ${food.isFav ? 'border-amber-400/60' : 'border-navy-700'} rounded-2xl p-2.5 flex flex-col items-center justify-center text-center active:scale-95 transition">
+                                       ${food.isFav ? `<span class="absolute top-1 right-1.5 text-amber-300 text-xs">★</span>` : ''}
+                                       <span class="text-2xl mb-1">${food.emoji}</span>
+                                       <span class="font-bold text-xs text-white leading-tight"><ruby>${food.name}<rt>${food.ruby}</rt></ruby></span>
+                                   </button>
+                               `).join('')}
+                           </div>
+                       </div>
+                   `).join('')}
+               </div>
+           `;
+       }
+
+       function selectMealTime(id) {
+           selectedMealTime = id;
+           renderCurrentTab();
+       }
+
+       function addFoodToMeal(foodId) {
+           const food = FOODS.find(f => f.id === foodId);
+           if (!food) return;
+
+           appState.today.meals[selectedMealTime].push(foodId);
+
+           // ミッション自動達成判定
+           if (selectedMealTime === 'morning' && !appState.today.missions.breakfast) {
+               appState.today.missions.breakfast = true;
+               addExp(25, '朝ごはんミッションクリア！');
+           } else if (food.isFav && !appState.today.missions.favoriteFood) {
+               appState.today.missions.favoriteFood = true;
+               addExp(25, '好きな食材から栄養ゲット！');
+           } else {
+               addExp(10, `${food.name}を登録したよ！`);
+           }
+
+           saveState();
+           renderCurrentTab();
+
+           // 栄養解説モーダルを表示
+           showModal(
+               `${food.emoji} ${food.name}の栄養パワー！`,
+               `<div class="space-y-3">
+                   <div class="bg-navy-950 border border-neon-blue/40 rounded-xl p-3">
+                       <div class="text-xs text-neon-blue font-bold mb-1">✨ とれる<ruby>栄養<rt>えいよう</rt></ruby></div>
+                       <div class="text-base font-extrabold text-white">${food.nutrient}</div>
+                   </div>
+                   <div class="bg-navy-950 border border-navy-700 rounded-xl p-3">
+                       <div class="text-xs text-emerald-400 font-bold mb-1">💪 体のどこに役立つ？</div>
+                       <div class="text-sm text-slate-100">${food.role}</div>
+                   </div>
+                   <div class="bg-navy-950 border border-navy-700 rounded-xl p-3">
+                       <div class="text-xs text-amber-300 font-bold mb-1">🍽️ 次に何を食べるとよい？</div>
+                       <div class="text-sm text-slate-100">${food.next}</div>
+                   </div>
+                   <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-neon-blue text-navy-950 font-extrabold text-sm">
+                       わかった！
+                   </button>
+               </div>`
+           );
+       }
+
+       function removeFoodFromMeal(index) {
+           appState.today.meals[selectedMealTime].splice(index, 1);
+           saveState();
+           renderCurrentTab();
+       }
+
+       // ------------------------------------------
+       // 画面3：筋トレ・体づくり＆剣道サポート画面
+       // ------------------------------------------
+       function renderTrain(container) {
+           const isKendo = appState.today.isKendoDay;
+           const lv = appState.game.level;
+
+           const cats = [
+               { id: 'core', name: '体幹（ブレない軸をつくる）', icon: 'shield' },
+               { id: 'posture', name: 'お腹・姿勢（スッとした立ち姿）', icon: 'user' },
+               { id: 'lower', name: '下半身（バネと安定感）', icon: 'footprints' },
+               { id: 'flex', name: '柔軟性（しなやかな動き・ケガ予防）', icon: 'sparkles' }
+           ];
+
+           container.innerHTML = `
+               <!-- 剣道サポート特別バナー -->
+               <div class="bg-gradient-to-br from-navy-800 via-blue-950 to-navy-900 border ${isKendo ? 'border-amber-400' : 'border-neon-blue/50'} rounded-2xl p-4 space-y-2.5">
+                   <div class="flex items-center justify-between">
+                       <div class="flex items-center gap-2 font-bold text-base text-white">
+                           <i data-lucide="swords" class="w-5 h-5 text-amber-400"></i>
+                           <span><ruby>剣道<rt>けんどう</rt></ruby>サポート・ガイド</span>
+                       </div>
+                       <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isKendo ? 'bg-amber-400 text-navy-950' : 'bg-neon-blue/20 text-neon-blue'}">
+                           ${isKendo ? '今日は剣道の日！' : '今日はおうちの日'}
+                       </span>
+                   </div>
+
+                   ${isKendo ? `
+                       <div class="bg-navy-950/80 border border-amber-400/40 rounded-xl p-3 text-xs space-y-1.5 text-slate-200">
+                           <p class="font-bold text-amber-300">⚔️ 剣道の日は、新しい筋トレは追加しないよ！</p>
+                           <p>① けいこの前に「股関節・ふくらはぎ・肩甲骨」の軽いストレッチをしよう。</p>
+                           <p>② けいこの後は水分をしっかり補給して、ご飯を食べて早く寝よう！</p>
+                           <p>③ 休むことも強い体をつくる大切なトレーニングだよ！</p>
+                       </div>
+                   ` : `
+                       <div class="bg-navy-950/80 border border-neon-blue/30 rounded-xl p-3 text-xs space-y-1.5 text-slate-200">
+                           <p class="font-bold text-neon-blue">🔥 剣道がない日は「5〜10分」の体幹＆柔軟トレ！</p>
+                           <p>体幹とおしりを鍛えると、剣道の踏み込みが速くなり、韓国アイドルのようなしなやかでキレのある動きができるようになるよ！</p>
+                           <p class="text-slate-400">※毎日やらなくても大丈夫！疲れている日はお休みしよう。</p>
+                       </div>
+                   `}
+               </div>
+
+               <!-- トレーニング一覧（カテゴリ別） -->
+               <div class="space-y-5">
+                   ${cats.map(cat => {
+                       const items = TRAININGS.filter(tr => tr.category === cat.id);
+                       return `
+                       <section class="space-y-2">
+                           <h3 class="font-bold text-sm text-neon-blue flex items-center gap-1.5 px-1">
+                               <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                               <span>${cat.name}</span>
+                           </h3>
+                           <div class="space-y-2">
+                               ${items.map(tr => {
+                                   const locked = lv < tr.unlockLv;
+                                   const doneToday = appState.today.completedTrainings.includes(tr.id);
+                                   return `
+                                   <button onclick="${locked ? `showToast('レベル${tr.unlockLv}になると解放されるよ！')` : `openTrainingDetail('${tr.id}')`}" class="w-full text-left p-3.5 rounded-2xl border transition active:scale-[0.98] flex items-center justify-between ${locked ? 'bg-navy-950/60 border-navy-800 opacity-60' : doneToday ? 'bg-blue-950/60 border-neon-blue' : 'bg-navy-900 border-navy-700 hover:border-neon-blue/50'}">
+                                       <div class="flex items-center gap-3">
+                                           <div class="w-10 h-10 rounded-xl flex items-center justify-center ${locked ? 'bg-navy-800 text-slate-500' : doneToday ? 'bg-neon-blue text-navy-950' : 'bg-navy-800 text-neon-blue'}">
+                                               <i data-lucide="${locked ? 'lock' : doneToday ? 'check-circle-2' : 'play'}" class="w-5 h-5"></i>
+                                           </div>
+                                           <div>
+                                               <div class="font-bold text-sm text-white">
+                                                   <ruby>${tr.name}<rt>${tr.ruby}</rt></ruby>
+                                               </div>
+                                               <div class="text-xs text-slate-400 mt-0.5">${tr.time} ・ ${tr.reps.split('（')[0]}</div>
+                                           </div>
+                                       </div>
+                                       <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${locked ? 'bg-navy-800 text-slate-400' : doneToday ? 'bg-neon-blue/20 text-neon-blue' : 'bg-navy-800 text-white'}">
+                                           ${locked ? `Lv.${tr.unlockLv}` : doneToday ? '完了！' : '見る'}
+                                       </span>
+                                   </button>
+                                   `;
+                               }).join('')}
+                           </div>
+                       </section>
+                       `;
+                   }).join('')}
+               </div>
+           `;
+       }
+
+       function openTrainingDetail(id) {
+           const tr = TRAININGS.find(t => t.id === id);
+           if (!tr) return;
+           const doneToday = appState.today.completedTrainings.includes(tr.id);
+
+           showModal(
+               `${tr.name}（${tr.catName}）`,
+               `<div class="space-y-3.5">
+                   <!-- 姿勢イラスト -->
+                   ${getExerciseSVG(tr.svgType)}
+
+                   <!-- 剣道・ダンスへの効果 -->
+                   <div class="bg-blue-950/60 border border-neon-blue/40 rounded-xl p-3">
+                       <div class="text-xs font-bold text-neon-blue mb-1">⚔️ 剣道＆かっこいい動きへの効果</div>
+                       <p class="text-xs text-white">${tr.kendoTip}</p>
+                   </div>
+
+                   <!-- 回数目安 -->
+                   <div class="bg-navy-950 border border-navy-700 rounded-xl p-3 flex items-center justify-between">
+                       <span class="text-xs font-bold text-slate-300">🎯 回数のめやす</span>
+                       <span class="text-xs font-extrabold text-amber-300">${tr.reps}</span>
+                   </div>
+
+                   <!-- やり方 -->
+                   <div class="bg-navy-950 border border-navy-700 rounded-xl p-3 space-y-2">
+                       <div class="text-xs font-bold text-emerald-400">📋 正しいやり方</div>
+                       <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-100">
+                           ${tr.steps.map(s => `<li>${s}</li>`).join('')}
+                       </ol>
+                   </div>
+
+                   <!-- 注意点 -->
+                   <div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-3">
+                       <div class="text-xs font-bold text-rose-300 mb-1">⚠️ 注意点（安全ルール）</div>
+                       <p class="text-xs text-slate-200">${tr.caution} どこか痛いところがあったらすぐに中止しよう！</p>
+                   </div>
+
+                   <!-- 完了ボタン -->
+                   <button onclick="completeTraining('${tr.id}')" class="w-full py-3.5 rounded-xl font-extrabold text-sm shadow-neon transition active:scale-95 ${doneToday ? 'bg-navy-800 text-neon-blue border border-neon-blue' : 'bg-gradient-to-r from-blue-600 to-neon-blue text-navy-950'}">
+                       ${doneToday ? '✅ 今日もよく頑張ったね！（もう一度記録する）' : '🔥 やってみた！完了にする（+30 EXP）'}
+                   </button>
+               </div>`
+           );
+       }
+
+       function completeTraining(id) {
+           if (!appState.today.completedTrainings.includes(id)) {
+               appState.today.completedTrainings.push(id);
+           }
+           if (!appState.today.missions.core) {
+               appState.today.missions.core = true;
+           }
+           closeModal();
+           addExp(30, 'トレーニング達成！ナイスファイト！');
+           renderCurrentTab();
+       }
+
+       // ------------------------------------------
+       // 画面4：AIコーチ「ハル兄さん」相談画面
+       // ------------------------------------------
+       function renderCoach(container) {
+           const presetQuestions = [
+               '韓国アイドルみたいに引き締まった体になりたい！',
+               '野菜が苦手なんだけど大丈夫かな？',
+               '剣道の動きをもっと速くしたい！',
+               '筋肉をつけるには何を食べればいい？',
+               '今日は疲れてるから休んでもいい？'
+           ];
+
+           container.innerHTML = `
+               <div class="flex flex-col h-[calc(100vh-195px)]">
+                   <!-- コーチヘッダー -->
+                   <div class="bg-navy-900 border border-neon-blue/40 rounded-2xl p-3 mb-3 flex items-center gap-3">
+                       <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600 to-neon-blue flex items-center justify-center text-navy-950 font-extrabold text-lg shadow-neon shrink-0">
+                           兄
+                       </div>
+                       <div>
+                           <div class="font-bold text-sm text-white">AIトレーナー・ハル兄さん</div>
+                           <div class="text-[11px] text-neon-blue">キミの成長を応援する優しいお兄さんコーチ</div>
+                       </div>
+                   </div>
+
+                   <!-- チャット履歴 -->
+                   <div id="chat-box" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-2">
+                       ${appState.chatHistory.map(msg => `
+                           <div class="flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                               <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${msg.sender === 'user' ? 'bg-blue-600 text-white rounded-br-none' : 'bg-navy-800 border border-neon-blue/30 text-slate-100 rounded-bl-none'}">
+                                   ${msg.text}
+                               </div>
+                           </div>
+                       `).join('')}
+                   </div>
+
+                   <!-- ワンタップ質問ボタン -->
+                   <div class="pt-2 border-t border-navy-800 space-y-2">
+                       <div class="text-[11px] text-slate-400">👇 聞きたいことをタップしてね！</div>
+                       <div class="flex gap-1.5 overflow-x-auto pb-1">
+                           ${presetQuestions.map(q => `
+                               <button onclick="askCoach('${q}')" class="shrink-0 bg-navy-800 hover:bg-navy-700 border border-neon-blue/40 text-neon-blue text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition">
+                                   ${q}
+                               </button>
+                           `).join('')}
+                       </div>
+                       <form onsubmit="handleCustomQuestion(event)" class="flex gap-2">
+                           <input id="coach-input" type="text" placeholder="質問を入力してね..." class="flex-1 bg-navy-900 border border-navy-700 focus:border-neon-blue rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                           <button type="submit" class="bg-neon-blue text-navy-950 font-bold px-4 rounded-xl flex items-center justify-center active:scale-95">
+                               <i data-lucide="send" class="w-4 h-4"></i>
+                           </button>
+                       </form>
+                   </div>
+               </div>
+           `;
+
+           const chatBox = document.getElementById('chat-box');
+           if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+       }
+
+       function handleCustomQuestion(e) {
+           e.preventDefault();
+           const input = document.getElementById('coach-input');
+           const text = input.value.trim();
+           if (!text) return;
+           input.value = '';
+           askCoach(text);
+       }
+
+       function askCoach(question) {
+           appState.chatHistory.push({ sender: 'user', text: question });
+
+           // ルールに基づいた安全で前向きな応答生成（体重制限・体型比較・否定表現は一切なし）
+           let reply = '';
+           if (question.includes('アイドル') || question.includes('引き締') || question.includes('かっこよ')) {
+               reply = '韓国アイドルみたいにキレがあってしなやかな体になるには、ご飯をしっかり食べてエネルギーをつくり、体幹トレーニングとストレッチを続けるのが一番の近道だよ！キミの姿勢が良くなると、それだけでめちゃくちゃカッコよく見えるんだ！';
+           } else if (question.includes('野菜') || question.includes('苦手')) {
+               reply = '野菜が苦手でも全然大丈夫だよ！無理して食べなくていいからね。キミが食べられる「じゃがいも・コーン・バナナ」や「ビタミン野菜ジュース」からしっかり栄養をとれているからバッチリ！お肉や卵、ご飯もバランスよく食べようね！';
+           } else if (question.includes('剣道') || question.includes('速く')) {
+               reply = '剣道を週2回も頑張っていてすごいね！踏み込みを速くするには「ゆっくりスクワット」や「ふくらはぎストレッチ」、そして構えを安定させる「膝つきプランク」がおすすめだよ。剣道の日は無理せずしっかり休むことも強くなる秘訣だよ！';
+           } else if (question.includes('筋肉') || question.includes('食べ')) {
+               reply = '筋肉や強い体をつくりたいなら、まずは「ご飯」をしっかり食べてエネルギーを満タンにしよう！そこに「卵・お肉・魚・牛乳・納豆」などのたんぱく質を組み合わせると、キミの体がどんどん強く成長するよ！';
+           } else if (question.includes('休') || question.includes('疲')) {
+               reply = '疲れているときは迷わずゆっくり休もう！筋肉や体は、トレーニングしているときじゃなくて「ご飯を食べてぐっすり寝ているとき」に育つんだ。休んだ日もペナルティは一切ないから安心しておやすみ！';
+           } else if (question.includes('体重') || question.includes('痩') || question.includes('太')) {
+               reply = '小学3年生はこれから身長がグングン伸びる大切な成長期だから、体重を減らすことは考えなくていいんだよ！たくさん食べて、楽しく体を動かして、ぐっすり寝て、キミだけの元気でかっこいい体を育てていこう！';
+           } else {
+               reply = 'いい質問だね！体づくりで一番大切なのは「バランスよく食べること」「楽しく体を動かすこと」「しっかり寝ること」の3つだよ。今日も自分の体を大切にして、できることから1つずつチャレンジしてみよう！応援しているよ！';
+           }
+
+           appState.chatHistory.push({ sender: 'coach', text: reply });
+           if (appState.chatHistory.length > 20) {
+               appState.chatHistory = appState.chatHistory.slice(-20);
+           }
+           saveState();
+           renderCurrentTab();
+       }
+
+       // ------------------------------------------
+       // 画面5：マイキャラ＆成長記録（子ども向け表示）
+       // ------------------------------------------
+       function renderAvatar(container) {
+           const lv = appState.game.level;
+           const currentOutfit = appState.game.selectedOutfit;
+           const latestGrowth = appState.growthRecords[appState.growthRecords.length - 1];
+
+           container.innerHTML = `
+               <!-- キャラクター表示ステージ -->
+               <div class="bg-gradient-to-b from-navy-800 to-navy-950 border border-neon-blue/50 rounded-2xl p-4 text-center relative overflow-hidden">
+                   <div class="text-xs font-cyber text-neon-blue tracking-widest mb-1">MY AVATAR STAGE</div>
+                   <h2 class="font-extrabold text-base text-white mb-2">${getRankTitle(lv)}（Lv.${lv}）</h2>
+
+                   ${getAvatarSVG(currentOutfit)}
+
+                   <p class="text-xs text-slate-300 mt-3 bg-navy-900/90 rounded-xl p-2.5 border border-navy-700">
+                       目標：韓国アイドルのような健康的でしなやかな体 ＆ 強い剣道の動き！
+                   </p>
+               </div>
+
+               <!-- 衣装チェンジ（レベルアップ解放） -->
+               <section class="space-y-2">
+                   <h3 class="font-bold text-sm text-white flex items-center gap-1.5 px-1">
+                       <i data-lucide="shirt" class="w-4 h-4 text-neon-blue"></i>
+                       <span>コスチューム・チェンジ</span>
+                   </h3>
+                   <div class="grid grid-cols-2 gap-2.5">
+                       ${OUTFITS.map(o => {
+                           const unlocked = lv >= o.unlockLv;
+                           const selected = currentOutfit === o.id;
+                           return `
+                           <button onclick="${unlocked ? `selectOutfit('${o.id}')` : `showToast('レベル${o.unlockLv}で解放されるよ！')`}" class="p-3 rounded-2xl border text-left transition active:scale-95 ${selected ? 'bg-blue-950/80 border-neon-blue shadow-neon' : unlocked ? 'bg-navy-900 border-navy-700' : 'bg-navy-950/60 border-navy-800 opacity-60'}">
+                               <div class="flex justify-between items-center mb-1">
+                                   <span class="text-[10px] font-cyber px-2 py-0.5 rounded bg-navy-800" style="color:${o.color}">${unlocked ? o.badge : `Lv.${o.unlockLv}`}</span>
+                                   ${selected ? `<i data-lucide="check-circle" class="w-4 h-4 text-neon-blue"></i>` : !unlocked ? `<i data-lucide="lock" class="w-4 h-4 text-slate-500"></i>` : ''}
+                               </div>
+                               <div class="font-bold text-xs text-white mt-1">${o.name}</div>
+                               <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">${o.desc}</div>
+                           </button>
+                           `;
+                       }).join('')}
+                   </div>
+               </section>
+
+               <!-- 睡眠記録（子どもも簡単に入力） -->
+               <section class="bg-navy-900 border border-navy-700 rounded-2xl p-4 flex items-center justify-between">
+                   <div>
+                       <div class="font-bold text-sm text-white flex items-center gap-1.5">
+                           <i data-lucide="moon" class="w-4 h-4 text-purple-400"></i>
+                           <span>きのうの<ruby>睡眠<rt>すいみん</rt></ruby>時間</span>
+                       </div>
+                       <div class="text-xs text-slate-400 mt-0.5">寝ている間に成長ホルモンが出るよ！</div>
+                   </div>
+                   <div class="flex items-center gap-2">
+                       <button onclick="changeSleep(-0.5)" class="w-8 h-8 rounded-lg bg-navy-800 text-white font-bold border border-navy-700">-</button>
+                       <span class="font-cyber font-bold text-base text-neon-blue w-12 text-center">${appState.today.sleepHours}h</span>
+                       <button onclick="changeSleep(0.5)" class="w-8 h-8 rounded-lg bg-navy-800 text-white font-bold border border-navy-700">+</button>
+                   </div>
+               </section>
+
+               <!-- 成長のあしあと（体重の増減を強調しない安心表示） -->
+               <section class="bg-navy-900 border border-navy-700 rounded-2xl p-4 space-y-2">
+                   <div class="flex items-center justify-between">
+                       <h3 class="font-bold text-sm text-white flex items-center gap-1.5">
+                           <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                           <span>キミの<ruby>成長<rt>せいちょう</rt></ruby>メモ</span>
+                       </h3>
+                       <span class="text-[11px] text-slate-400">月1回おうちの人が記録</span>
+                   </div>
+                   <div class="bg-navy-950 rounded-xl p-3 border border-navy-800 flex items-center justify-around text-center">
+                       <div>
+                           <div class="text-[11px] text-slate-400">いまの身長</div>
+                           <div class="font-cyber font-bold text-lg text-white">${latestGrowth.height} <span class="text-xs">cm</span></div>
+                       </div>
+                       <div class="h-8 w-px bg-navy-800"></div>
+                       <div>
+                           <div class="text-[11px] text-slate-400">クエスト達成数</div>
+                           <div class="font-cyber font-bold text-lg text-neon-blue">${appState.game.totalMissionsDone} <span class="text-xs">回</span></div>
+                       </div>
+                   </div>
+                   <p class="text-[11px] text-slate-400 leading-relaxed">
+                       ※身長や体重の記録・確認は「おうちの人」メニューから保護者の方が行えます。
+                   </p>
+               </section>
+           `;
+       }
+
+       function selectOutfit(id) {
+           appState.game.selectedOutfit = id;
+           saveState();
+           renderCurrentTab();
+           showToast('コスチュームを着替えたよ！かっこいい！');
+       }
+
+       function changeSleep(delta) {
+           appState.today.sleepHours = Math.max(5, Math.min(12, appState.today.sleepHours + delta));
+           if (appState.today.sleepHours >= 8.5 && !appState.today.missions.sleep) {
+               appState.today.missions.sleep = true;
+               addExp(25, 'たっぷり睡眠ミッションクリア！');
+           }
+           saveState();
+           renderCurrentTab();
+       }
+
+       // ==========================================
+       // 7. 保護者専用モード（月1回の成長記録＆健康管理）
+       // ==========================================
+       function openParentLock() {
+           // 子どもが誤って開かないよう簡単な保護者確認（掛け算クイズ）
+           const a = 7;
+           const b = 8;
+           showModal(
+               '🛡️ 保護者専用モードの確認',
+               `<div class="space-y-4">
+                   <p class="text-xs text-slate-300 leading-relaxed">
+                       ここからは保護者の方専用の管理画面です。お子さまの成長記録（月1回程度）の入力や、食事・運動・体調の確認が行えます。
+                   </p>
+                   <div class="bg-navy-950 p-3 rounded-xl border border-navy-700">
+                       <label class="block text-xs font-bold text-neon-blue mb-2">保護者確認： ${a} × ${b} の答えを入力してください</label>
+                       <input id="parent-pin" type="number" placeholder="答えを入力" class="w-full bg-navy-900 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">
+                   </div>
+                   <button onclick="verifyParentPin()" class="w-full py-3 rounded-xl bg-neon-blue text-navy-950 font-extrabold text-sm">
+                       保護者画面を開く
+                   </button>
+               </div>`
+           );
+       }
+
+       function verifyParentPin() {
+           const val = document.getElementById('parent-pin').value;
+           if (val === '56') {
+               openParentDashboard();
+           } else {
+               showToast('答えがちがいます（ヒント：7×8＝56）');
+           }
+       }
+
+       function openParentDashboard() {
+           const t = appState.today;
+           const records = appState.growthRecords;
+           const latest = records[records.length - 1];
+
+           // 今日の食事一覧テキスト
+           const getNames = (ids) => ids.length ? ids.map(id => FOODS.find(f => f.id === id)?.name).join('、') : '未登録';
+
+           showModal(
+               '📊 保護者専用ダッシュボード',
+               `<div class="space-y-4 text-xs">
+                   <!-- 医療専門家への案内（必須注意書き） -->
+                   <div class="bg-amber-950/40 border border-amber-500/50 rounded-xl p-3 text-amber-200 leading-relaxed">
+                       <strong>【成長期のお子さまの健康管理について】</strong><br>
+                       小学3年生は心身が大きく成長する時期です。体重の増減にとらわれず、食事・運動・睡眠の生活習慣を見守ってください。成長曲線や体格・食事についてご不安がある場合は、<strong>小児科医や学校医などの医療専門家</strong>へご相談ください。
+                   </div>
+
+                   <!-- 月1回の身長・体重記録フォーム -->
+                   <div class="bg-navy-950 border border-neon-blue/40 rounded-xl p-3 space-y-2.5">
+                       <div class="font-bold text-sm text-neon-blue">📏 身長・体重の記録（月1回めやす）</div>
+                       <p class="text-[11px] text-slate-400">※毎日測る必要はありません。月に1回程度の記録をおすすめします。</p>
+                       <div class="grid grid-cols-2 gap-2">
+                           <div>
+                               <label class="block text-slate-300 mb-1">身長 (cm)</label>
+                               <input id="rec-height" type="number" step="0.1" value="${latest.height}" class="w-full bg-navy-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                           </div>
+                           <div>
+                               <label class="block text-slate-300 mb-1">体重 (kg)</label>
+                               <input id="rec-weight" type="number" step="0.1" value="${latest.weight}" class="w-full bg-navy-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                           </div>
+                       </div>
+                       <div>
+                           <label class="block text-slate-300 mb-1">体調・成長メモ</label>
+                           <input id="rec-memo" type="text" placeholder="例：よく眠れている、剣道が楽しそう" class="w-full bg-navy-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                       </div>
+                       <button onclick="saveGrowthRecord()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">
+                           今月の成長記録を保存する
+                       </button>
+                   </div>
+
+                   <!-- 過去の成長記録一覧 -->
+                   <div class="bg-navy-950 border border-navy-700 rounded-xl p-3 space-y-2">
+                       <div class="font-bold text-white">📅 成長記録の履歴</div>
+                       <div class="space-y-1.5 max-h-32 overflow-y-auto">
+                           ${records.slice().reverse().map(r => `
+                               <div class="bg-navy-900 p-2 rounded-lg border border-navy-800 flex justify-between items-center">
+                                   <div>
+                                       <span class="text-slate-400">${r.date}</span>：
+                                       <strong class="text-white">${r.height}cm / ${r.weight}kg</strong>
+                                       <div class="text-[11px] text-slate-400">${r.memo || ''}</div>
+                                   </div>
+                               </div>
+                           `).join('')}
+                       </div>
+                   </div>
+
+                   <!-- 今日の活動・食事・体調サマリー -->
+                   <div class="bg-navy-950 border border-navy-700 rounded-xl p-3 space-y-2">
+                       <div class="font-bold text-white">📝 本日の利用状況・記録確認</div>
+                       <ul class="space-y-1 text-slate-300">
+                           <li>・<strong>本日のモード：</strong>${t.isKendoDay ? '剣道の日（休息優先）' : '通常日'}</li>
+                           <li>・<strong>朝ごはん：</strong>${getNames(t.meals.morning)}</li>
+                           <li>・<strong>昼ごはん：</strong>${getNames(t.meals.lunch)}</li>
+                           <li>・<strong>夜ごはん：</strong>${getNames(t.meals.dinner)}</li>
+                           <li>・<strong>おやつ：</strong>${getNames(t.meals.snack)}</li>
+                           <li>・<strong>実施トレーニング：</strong>${t.completedTrainings.length}種目完了</li>
+                           <li>・<strong>睡眠時間：</strong>${t.sleepHours}時間 ／ <strong>水分：</strong>コップ${t.waterCount}杯</li>
+                           <li>・<strong>累計クリア数：</strong>${appState.game.totalMissionsDone}回（Lv.${appState.game.level}）</li>
+                       </ul>
+                       <div class="pt-2">
+                           <label class="block text-slate-300 mb-1">保護者メモ（体調・疲労の変化など）</label>
+                           <div class="flex gap-1.5">
+                               <input id="parent-cond-note" type="text" value="${t.conditionNote}" class="flex-1 bg-navy-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                               <button onclick="saveConditionNote()" class="px-3 py-1.5 bg-navy-800 border border-neon-blue/50 text-neon-blue rounded-lg font-bold">保存</button>
+                           </div>
+                       </div>
+                   </div>
+               </div>`
+           );
+       }
+
+       function saveGrowthRecord() {
+           const h = parseFloat(document.getElementById('rec-height').value);
+           const w = parseFloat(document.getElementById('rec-weight').value);
+           const memo = document.getElementById('rec-memo').value.trim();
+           if (!h || !w) {
+               showToast('身長と体重を正しく入力してください');
+               return;
+           }
+           const todayIso = new Date().toISOString().split('T')[0];
+           appState.growthRecords.push({
+               date: todayIso,
+               height: h,
+               weight: w,
+               memo: memo
+           });
+           appState.profile.height = h;
+           appState.profile.weight = w;
+           saveState();
+           showToast('成長記録を保存しました');
+           openParentDashboard();
+           if (currentTab === 'avatar') renderCurrentTab();
+       }
+
+       function saveConditionNote() {
+           const note = document.getElementById('parent-cond-note').value.trim();
+           appState.today.conditionNote = note;
+           saveState();
+           showToast('体調メモを保存しました');
+       }
+
+       // ==========================================
+       // 8. モーダル制御＆初期化
+       // ==========================================
+       function showModal(title, htmlContent) {
+           document.getElementById('modal-title').innerHTML = title;
+           document.getElementById('modal-body').innerHTML = htmlContent;
+           document.getElementById('modal-overlay').classList.remove('hidden');
+           lucide.createIcons();
+       }
+
+       function closeModal() {
+           document.getElementById('modal-overlay').classList.add('hidden');
+       }
+
+       // 背景タップでモーダルを閉じる
+       document.getElementById('modal-overlay').addEventListener('click', function(e) {
+           if (e.target === this) closeModal();
+       });
+
+       // アプリ起動時の初期化
+       window.onload = function() {
+           updateHeaderUI();
+           switchTab('home');
+       };
+   </script>
+</body>
+</html>
