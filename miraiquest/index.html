@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>みらいポケット・クエスト</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fff9ec;
+      --card: #ffffff;
+      --ink: #23272f;
+      --muted: #667085;
+      --accent: #ff7a00;
+      --accent-dark: #ea580c;
+      --accent-soft: #fff0e0;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --border: #e6dcc8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at top, #fff2cc 0%, #fff9ec 52%, #fef6e4 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(120, 82, 20, 0.07);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: #c2410c;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sound-btn {
+      border: 2px solid #e5dcc9;
+      background: #fffdf9;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chest-stage {
+      text-align: center;
+      padding: 10px 8px 6px;
+    }
+
+    .chest-icon {
+      font-size: 4.1rem;
+      line-height: 1.15;
+      display: inline-block;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+    }
+
+    .chest-icon.pop {
+      transform: scale(1.16) rotate(-3deg);
+    }
+
+    .rank-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin: 6px 0 2px;
+      color: #9a3412;
+    }
+
+    .future-money {
+      font-size: 2.55rem;
+      font-weight: 900;
+      color: var(--green);
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .bonus-pill {
+      display: inline-block;
+      background: var(--green-soft);
+      color: #15803d;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .goal-banner {
+      margin-top: 12px;
+      background: #fff8eb;
+      border: 1.5px dashed #f59e0b;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .goal-status {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .goal-status.achieved {
+      color: #15803d;
+    }
+
+    .compare-box {
+      margin-top: 14px;
+      background: #faf7f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .bar-wrap {
+      height: 12px;
+      background: #e9e2d4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-all {
+      background: #94a3b8;
+    }
+
+    .bar-keep {
+      background: linear-gradient(90deg, #ff9900, #16a34a);
+    }
+
+    .bar-goal {
+      background: linear-gradient(90deg, #f59e0b, #16a34a);
+    }
+
+    .section-label {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .big-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .goal-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    button {
+      font-family: inherit;
+      border: 2px solid #e5dcc9;
+      background: #fffdf9;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 11px 8px;
+      min-height: 44px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(255, 122, 0, 0.25);
+    }
+
+    button.blue-active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    button.amber-active {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .month-step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #faf7f0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .month-step .plus {
+      color: var(--green);
+      font-weight: 800;
+      margin-left: 6px;
+    }
+
+    .cheer {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #1e3a8a;
+      background: var(--blue-soft);
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1.5px solid #bfdbfe;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .reset-btn {
+      width: 100%;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+      font-size: 0.9rem;
+      padding: 11px;
+    }
+
+    .share-btn {
+      width: 100%;
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #166534;
+      font-size: 0.9rem;
+      padding: 11px;
+    }
+
+    .toast-msg {
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: none;
+    }
+
+    .settings-panel {
+      margin-top: 12px;
+      background: #faf7f0;
+      border: 2px solid #e6dcc8;
+      border-radius: 16px;
+      padding: 14px;
+      display: none;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .pct-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pct-input {
+      width: 110px;
+      padding: 9px 12px;
+      border: 2px solid #d6c8ae;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .extra-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .extra-num-input {
+      width: 140px;
+      padding: 9px 12px;
+      border: 2px solid #d6c8ae;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--blue);
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- メインの宝箱＆比較カード -->
+    <div class="card">
+      <div class="top-bar">
+        <h1 class="title">⚔️ みらいポケット</h1>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="rateBadge" class="badge">月 +5%（10円切り上げ）</span>
+          <button id="settingsToggle" type="button" class="sound-btn" onclick="toggleSettings()" aria-label="設定を開く">
+            ⚙️ 設定
+          </button>
+          <button id="soundToggle" type="button" class="sound-btn" onclick="toggleSound()" aria-label="音のオンオフ">
+            🔊 音あり
+          </button>
+        </div>
+      </div>
+
+      <!-- パーセント設定パネル -->
+      <div id="settingsPanel" class="settings-panel" aria-label="パーセント設定">
+        <div class="section-label" style="margin-bottom: 4px;">
+          <span>⚙️ まい月のふえかた（％）設定</span>
+          <span id="rateDisplay" class="big-num" style="color: #0d9488; font-size: 1.05rem;">月 +5%</span>
+        </div>
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--muted);">
+          0%〜100% の間で好きなパーセントを設定できます（10円単位で切り上げ）
+        </div>
+        <div class="pct-input-row">
+          <input
+            id="rateInput"
+            type="number"
+            class="pct-input"
+            min="0"
+            max="100"
+            step="0.5"
+            value="5"
+            aria-label="パーセント入力"
+            oninput="handleRateInput(this.value)"
+          />
+          <span style="font-weight: 800; font-size: 0.95rem;">%</span>
+        </div>
+        <div class="btn-grid">
+          <button type="button" class="rate-btn" data-rate="1" onclick="setRate(1)">1%</button>
+          <button type="button" class="rate-btn" data-rate="3" onclick="setRate(3)">3%</button>
+          <button type="button" class="rate-btn" data-rate="5" onclick="setRate(5)">5%</button>
+          <button type="button" class="rate-btn" data-rate="10" onclick="setRate(10)">10%</button>
+        </div>
+      </div>
+
+      <div class="chest-stage">
+        <div id="chestIcon" class="chest-icon">🧰</div>
+        <div id="rankName" class="rank-name">スタートポーチ</div>
+        <div id="futureMoney" class="future-money">0円</div>
+        <div id="bonusPill" class="bonus-pill">ふえた分：+0円</div>
+      </div>
+
+      <!-- ほしいもの（クエスト目標）ゲージ -->
+      <div id="goalBanner" class="goal-banner">
+        <div class="goal-header">
+          <span id="goalTitle">🎯 目標：1,200円</span>
+          <span id="goalStatus" class="goal-status">あと 0円</span>
+        </div>
+        <div class="bar-wrap">
+          <div id="barGoal" class="bar-fill bar-goal" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- ぜんぶ使った場合との比較 -->
+      <div class="compare-box">
+        <div>
+          <div class="compare-row">
+            <span>ぜんぶ使ったとき</span>
+            <span id="spendAllText">0円</span>
+          </div>
+          <div class="bar-wrap">
+            <div id="barAll" class="bar-fill bar-all" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div>
+          <div class="compare-row">
+            <span>のこして増やしたとき</span>
+            <span id="keepText">0円</span>
+          </div>
+          <div class="bar-wrap">
+            <div id="barKeep" class="bar-fill bar-keep" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- まい月残すお金 -->
+    <div class="card">
+      <div class="section-label">
+        <span>💰 残すお金（まい月）</span>
+        <span id="keepAmountDisplay" class="big-num">500円</span>
+      </div>
+      <input id="keepSlider" type="range" min="0" max="3000" step="100" value="500" aria-label="まい月残すお金" />
+      <div class="btn-grid">
+        <button type="button" class="keep-btn" data-keep="0" onclick="setKeep(0)">0円</button>
+        <button type="button" class="keep-btn" data-keep="300" onclick="setKeep(300)">300円</button>
+        <button type="button" class="keep-btn" data-keep="500" onclick="setKeep(500)">500円</button>
+        <button type="button" class="keep-btn" data-keep="1000" onclick="setKeep(1000)">1000円</button>
+      </div>
+    </div>
+
+    <!-- 単発で足すお金 -->
+    <div class="card">
+      <div class="section-label">
+        <span>✨ ポンッと足すお金（単発）</span>
+        <span id="extraAmountDisplay" class="big-num" style="color: var(--blue);">+0円</span>
+      </div>
+      <input
+        id="extraSlider"
+        type="range"
+        min="0"
+        max="10000"
+        step="100"
+        value="0"
+        aria-label="ポンッと足すお金スライダー"
+        style="accent-color: var(--blue);"
+      />
+      <div class="extra-input-row">
+        <span style="font-size: 0.88rem; font-weight: 800; color: var(--muted);">すきな金額：</span>
+        <input
+          id="extraInput"
+          type="number"
+          class="extra-num-input"
+          min="0"
+          max="100000"
+          step="100"
+          value="0"
+          aria-label="ポンッと足すお金の自由入力"
+          oninput="handleExtraInput(this.value)"
+        />
+        <span style="font-weight: 800; font-size: 0.95rem;">円</span>
+      </div>
+      <div class="btn-grid">
+        <button type="button" class="extra-btn" data-extra="0" onclick="setExtra(0)">+0円</button>
+        <button type="button" class="extra-btn" data-extra="500" onclick="setExtra(500)">+500円</button>
+        <button type="button" class="extra-btn" data-extra="1000" onclick="setExtra(1000)">+1000円</button>
+        <button type="button" class="extra-btn" data-extra="2000" onclick="setExtra(2000)">+2000円</button>
+      </div>
+      <div class="btn-grid">
+        <button type="button" class="extra-btn" data-extra="3000" onclick="setExtra(3000)">+3000円</button>
+        <button type="button" class="extra-btn" data-extra="5000" onclick="setExtra(5000)">+5000円</button>
+        <button type="button" class="extra-btn" data-extra="10000" onclick="setExtra(10000)">+10000円</button>
+        <button type="button" class="extra-btn" data-extra="20000" onclick="setExtra(20000)">+20000円</button>
+      </div>
+    </div>
+
+    <!-- 待つ期間 -->
+    <div class="card">
+      <div class="section-label">
+        <span>⏳ どれくらい待つ？</span>
+        <span id="monthsDisplay" class="big-num" style="color: #7c3aed;">3ヶ月後</span>
+      </div>
+      <div class="btn-grid">
+        <button type="button" class="month-btn" data-months="1" onclick="setMonths(1)">1ヶ月</button>
+        <button type="button" class="month-btn" data-months="3" onclick="setMonths(3)">3ヶ月</button>
+        <button type="button" class="month-btn" data-months="6" onclick="setMonths(6)">半年</button>
+        <button type="button" class="month-btn" data-months="12" onclick="setMonths(12)">1年</button>
+      </div>
+    </div>
+
+    <!-- クエスト目標（ほしいもの）選択 -->
+    <div class="card">
+      <div class="section-label">
+        <span>🎁 ほしいものクエスト</span>
+        <span id="goalTargetLabel" class="big-num" style="color: #d97706; font-size: 1.1rem;">1,200円</span>
+      </div>
+      <div class="goal-grid">
+        <button type="button" class="goal-btn" data-goal="1200" onclick="setGoal(1200)">1,200円</button>
+        <button type="button" class="goal-btn" data-goal="3000" onclick="setGoal(3000)">3,000円</button>
+        <button type="button" class="goal-btn" data-goal="6000" onclick="setGoal(6000)">6,000円</button>
+        <button type="button" class="goal-btn" data-goal="10000" onclick="setGoal(10000)">10,000円</button>
+      </div>
+    </div>
+
+    <!-- 月ごとのふえ方ログ（折りたたみ・表示切替） -->
+    <div class="card">
+      <div class="section-label" style="margin-bottom: 0;">
+        <span>📈 月ごとのふえ方</span>
+        <button type="button" id="toggleTimelineBtn" onclick="toggleTimeline()" style="padding: 6px 12px; min-height: 36px; font-size: 0.82rem;">
+          くわしく見る
+        </button>
+      </div>
+      <div id="timelineBox" class="timeline-list" style="display: none;"></div>
+    </div>
+
+    <!-- 応援メッセージ -->
+    <div id="cheerBox" class="cheer">ちょっと残すだけでも、ふえていくよ！</div>
+
+    <!-- 記録コピー＆リセット -->
+    <div id="toastMsg" class="toast-msg"></div>
+    <div class="action-row">
+      <button type="button" class="share-btn" onclick="copySummary()">📋 けっかをコピー</button>
+      <button type="button" class="reset-btn" onclick="resetSim()">🔄 さいしょにもどす</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "miraipocket_child_sim_v4";
+
+    // アプリ全体の状態管理
+    let state = {
+      keep: 500,
+      extra: 0,
+      months: 3,
+      ratePercent: 5,
+      goalAmount: 1200,
+      soundEnabled: true,
+      showTimeline: false,
+      settingsOpen: false
+    };
+
+    let synth = null;
+
+    /**
+     * Tone.js を使ったやさしい効果音の再生
+     * ブラウザのユーザー操作後に安全に鳴らす
+     */
+    function playChime(isGoalAchieved = false) {
+      if (!state.soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.25 }
+          }).toDestination();
+          synth.volume.value = -10;
+        }
+        const triggerNotes = () => {
+          const now = Tone.now();
+          if (isGoalAchieved) {
+            synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+          } else {
+            synth.triggerAttackRelease(["C5", "E5"], "16n", now);
+          }
+        };
+        if (Tone.context.state !== "running") {
+          Tone.start().then(triggerNotes).catch(() => {});
+        } else {
+          triggerNotes();
+        }
+      } catch (err) {
+        // 音声再生エラー時はサイレントに継続
+      }
+    }
+
+    /**
+     * トースト通知を表示（alert()の代替）
+     */
+    function showToast(message) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = message;
+      el.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.style.display = "none";
+      }, 2400);
+    }
+
+    /**
+     * 状態を読み込む
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === "object") {
+          const parsedRate = Number(saved.ratePercent);
+          const parsedExtra = Number(saved.extra);
+          state = {
+            keep: Number.isFinite(Number(saved.keep)) ? Math.max(0, Math.min(3000, Number(saved.keep))) : 500,
+            extra: Number.isFinite(parsedExtra) ? Math.max(0, Math.min(100000, parsedExtra)) : 0,
+            months: [1, 3, 6, 12].includes(Number(saved.months)) ? Number(saved.months) : 3,
+            ratePercent: Number.isFinite(parsedRate) ? Math.max(0, Math.min(100, parsedRate)) : 5,
+            goalAmount: Number.isFinite(Number(saved.goalAmount)) && Number(saved.goalAmount) > 0 ? Number(saved.goalAmount) : 1200,
+            soundEnabled: typeof saved.soundEnabled === "boolean" ? saved.soundEnabled : true,
+            showTimeline: Boolean(saved.showTimeline),
+            settingsOpen: Boolean(saved.settingsOpen)
+          };
+        }
+      } catch (e) {
+        // ストレージアクセス失敗時は初期値を使用
+      }
+    }
+
+    /**
+     * 状態を保存する
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ストレージアクセス失敗時は無視
+      }
+    }
+
+    /**
+     * 残高に対して指定％を計算し、10円単位で切り上げる
+     */
+    function calcInterest10Ceil(amount) {
+      if (amount <= 0 || state.ratePercent <= 0) return 0;
+      const raw = amount * (state.ratePercent / 100);
+      return Math.ceil(raw / 10) * 10;
+    }
+
+    /**
+     * 月ごとのシミュレーションを実行
+     */
+    function simulate() {
+      let balance = state.extra;
+      let totalPut = state.extra;
+      let totalBonus = 0;
+      const steps = [];
+
+      for (let m = 1; m <= state.months; m++) {
+        balance += state.keep;
+        totalPut += state.keep;
+        const interest = calcInterest10Ceil(balance);
+        balance += interest;
+        totalBonus += interest;
+
+        steps.push({
+          month: m,
+          addedKeep: state.keep,
+          interest,
+          balance
+        });
+      }
+
+      return { balance, totalPut, totalBonus, steps };
+    }
+
+    /**
+     * 金額に応じた宝箱ランクを返す
+     */
+    function getRank(money) {
+      if (money >= 10000) return { icon: "👑", name: "おうけの たからばこ" };
+      if (money >= 5000) return { icon: "🏆", name: "ゴールデン チェスト" };
+      if (money >= 2500) return { icon: "💎", name: "クリスタル ボックス" };
+      if (money >= 1000) return { icon: "🧳", name: "ぼうけんの バッグ" };
+      if (money > 0) return { icon: "🎒", name: "ちいさな ポーチ" };
+      return { icon: "🫧", name: "ぜんぶ たのしんだ！" };
+    }
+
+    /**
+     * 画面全体を描画する
+     */
+    function render() {
+      const { balance, totalPut, totalBonus, steps } = simulate();
+      const spendAllTotal = state.keep * state.months + state.extra;
+      const rank = getRank(balance);
+
+      // 設定パネルとバッジ・入力欄の同期
+      const settingsPanel = document.getElementById("settingsPanel");
+      settingsPanel.classList.toggle("open", state.settingsOpen);
+      document.getElementById("rateBadge").textContent = `月 +${state.ratePercent}%（10円切り上げ）`;
+      document.getElementById("rateDisplay").textContent = `月 +${state.ratePercent}%`;
+
+      const rateInput = document.getElementById("rateInput");
+      if (document.activeElement !== rateInput) {
+        rateInput.value = state.ratePercent;
+      }
+
+      // 入力値とラベルの同期
+      document.getElementById("keepSlider").value = state.keep;
+      document.getElementById("keepAmountDisplay").textContent = `${state.keep.toLocaleString()}円`;
+      document.getElementById("extraAmountDisplay").textContent = `+${state.extra.toLocaleString()}円`;
+
+      const extraSlider = document.getElementById("extraSlider");
+      if (extraSlider) {
+        extraSlider.value = Math.min(10000, state.extra);
+      }
+      const extraInput = document.getElementById("extraInput");
+      if (extraInput && document.activeElement !== extraInput) {
+        extraInput.value = state.extra;
+      }
+
+      const monthText = state.months === 6 ? "半年後" : state.months === 12 ? "1年後" : `${state.months}ヶ月後`;
+      document.getElementById("monthsDisplay").textContent = monthText;
+
+      // 宝箱アニメーション
+      const iconEl = document.getElementById("chestIcon");
+      iconEl.textContent = rank.icon;
+      iconEl.classList.remove("pop");
+      void iconEl.offsetWidth;
+      iconEl.classList.add("pop");
+
+      document.getElementById("rankName").textContent = rank.name;
+      document.getElementById("futureMoney").textContent = `${balance.toLocaleString()}円`;
+      document.getElementById("bonusPill").textContent = `ふえた分：+${totalBonus.toLocaleString()}円（元金 ${totalPut.toLocaleString()}円）`;
+
+      // 目標クエストゲージ更新
+      const goalPct = Math.min(100, Math.round((balance / state.goalAmount) * 100));
+      const remaining = Math.max(0, state.goalAmount - balance);
+      document.getElementById("goalTitle").textContent = `🎯 目標：${state.goalAmount.toLocaleString()}円`;
+      document.getElementById("goalTargetLabel").textContent = `${state.goalAmount.toLocaleString()}円`;
+      document.getElementById("barGoal").style.width = `${goalPct}%`;
+
+      const goalStatusEl = document.getElementById("goalStatus");
+      if (balance >= state.goalAmount) {
+        goalStatusEl.textContent = "✨ たっせい！！";
+        goalStatusEl.classList.add("achieved");
+      } else {
+        goalStatusEl.textContent = `あと ${remaining.toLocaleString()}円`;
+        goalStatusEl.classList.remove("achieved");
+      }
+
+      // 比較バー更新
+      document.getElementById("spendAllText").textContent = `${spendAllTotal.toLocaleString()}円`;
+      document.getElementById("keepText").textContent = `${balance.toLocaleString()}円`;
+
+      const maxVal = Math.max(balance, spendAllTotal, state.goalAmount, 1000);
+      document.getElementById("barAll").style.width = `${Math.min(100, (spendAllTotal / maxVal) * 100)}%`;
+      document.getElementById("barKeep").style.width = `${Math.min(100, (balance / maxVal) * 100)}%`;
+
+      // ボタンのアクティブ状態更新
+      document.querySelectorAll(".keep-btn").forEach((btn) => {
+        const val = Number(btn.dataset.keep);
+        btn.classList.toggle("active", val === state.keep);
+      });
+
+      document.querySelectorAll(".extra-btn").forEach((btn) => {
+        const val = Number(btn.dataset.extra);
+        btn.classList.toggle("blue-active", val === state.extra);
+      });
+
+      document.querySelectorAll(".month-btn").forEach((btn) => {
+        const mVal = Number(btn.dataset.months);
+        btn.classList.toggle("active", mVal === state.months);
+      });
+
+      document.querySelectorAll(".rate-btn").forEach((btn) => {
+        const val = Number(btn.dataset.rate);
+        btn.classList.toggle("active", val === state.ratePercent);
+      });
+
+      // サウンドボタン表示
+      const soundBtn = document.getElementById("soundToggle");
+      soundBtn.textContent = state.soundEnabled ? "🔊 音あり" : "🔇 音なし";
+
+      // 月ごとのふえ方リスト
+      const timelineBox = document.getElementById("timelineBox");
+      const toggleBtn = document.getElementById("toggleTimelineBtn");
+      timelineBox.style.display = state.showTimeline ? "flex" : "none";
+      toggleBtn.textContent = state.showTimeline ? "とじる" : "くわしく見る";
+
+      if (state.showTimeline) {
+        timelineBox.innerHTML = steps
+          .map(
+            (s) => `
+          <div class="month-step">
+            <span>${s.month}ヶ月目</span>
+            <span>
+              <strong>${s.balance.toLocaleString()}円</strong>
+              <span class="plus">(ボーナス +${s.interest.toLocaleString()}円)</span>
+            </span>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      // 応援メッセージ
+      const cheerEl = document.getElementById("cheerBox");
+      if (balance >= state.goalAmount && state.goalAmount > 0) {
+        cheerEl.textContent = `🎉 すごい！目標の ${state.goalAmount.toLocaleString()}円 をクリアできそう！`;
+      } else if (balance === 0 && state.keep === 0 && state.extra === 0) {
+        cheerEl.textContent = "いま使うのもアリ！ちょっと残すとふえるよ〜";
+      } else if (totalBonus >= 1000) {
+        cheerEl.textContent = `すごい！＋${totalBonus.toLocaleString()}円もふえるよ！`;
+      } else if (totalBonus > 0) {
+        cheerEl.textContent = `いい感じ！＋${totalBonus.toLocaleString()}円ふえる予定！`;
+      } else {
+        cheerEl.textContent = "スライダーやボタンを動かして、みらいを見てみよう！";
+      }
+
+      saveState();
+    }
+
+    function setKeep(val) {
+      state.keep = val;
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+      render();
+    }
+
+    function setGoal(amount) {
+      state.goalAmount = amount;
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+      render();
+    }
+
+    function setExtra(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return;
+      state.extra = Math.max(0, Math.min(100000, num));
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+      render();
+    }
+
+    function handleExtraInput(val) {
+      if (val === "") return;
+      const num = Number(val);
+      if (!Number.isFinite(num)) return;
+      state.extra = Math.max(0, Math.min(100000, num));
+      render();
+    }
+
+    function setMonths(m) {
+      state.months = m;
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+      render();
+    }
+
+    function setRate(rate) {
+      const num = Number(rate);
+      if (!Number.isFinite(num)) return;
+      state.ratePercent = Math.max(0, Math.min(100, num));
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+      render();
+    }
+
+    function handleRateInput(val) {
+      if (val === "") return;
+      const num = Number(val);
+      if (!Number.isFinite(num)) return;
+      state.ratePercent = Math.max(0, Math.min(100, num));
+      render();
+    }
+
+    function toggleSettings() {
+      state.settingsOpen = !state.settingsOpen;
+      playChime(false);
+      render();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        playChime(false);
+      }
+      render();
+    }
+
+    function toggleTimeline() {
+      state.showTimeline = !state.showTimeline;
+      render();
+    }
+
+    function resetSim() {
+      state = {
+        keep: 500,
+        extra: 0,
+        months: 3,
+        ratePercent: 5,
+        goalAmount: 1200,
+        soundEnabled: state.soundEnabled,
+        showTimeline: false,
+        settingsOpen: false
+      };
+      playChime(false);
+      render();
+      showToast("さいしょのじょうたいにもどしたよ！");
+    }
+
+    function copySummary() {
+      const { balance, totalBonus } = simulate();
+      const monthLabel = state.months === 6 ? "半年後" : state.months === 12 ? "1年後" : `${state.months}ヶ月後`;
+      const text = `【みらいポケット】まい月${state.keep.toLocaleString()}円残して${monthLabel}（月+${state.ratePercent}%）：${balance.toLocaleString()}円（ふえた分 +${totalBonus.toLocaleString()}円）`;
+
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "absolute";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        playChime(true);
+        showToast("けっかをコピーしたよ！");
+      } catch (err) {
+        showToast("コピーできなかったよ、もう一度ためしてね");
+      }
+    }
+
+    document.getElementById("keepSlider").addEventListener("input", (e) => {
+      state.keep = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById("keepSlider").addEventListener("change", () => {
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+    });
+
+    document.getElementById("extraSlider").addEventListener("input", (e) => {
+      state.extra = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById("extraSlider").addEventListener("change", () => {
+      const sim = simulate();
+      playChime(sim.balance >= state.goalAmount);
+    });
+
+    // 初期化
+    loadState();
+    render();
+  </script>
+</body>
+</html>
