@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>漢字50問テスト対策アプリ</title>
+   <!-- Tailwind CSSの読み込み -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <!-- Tone.js（効果音用） -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+   <!-- Google Fonts (丸ゴシックと教科書体に近いフォント) -->
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+   <!-- Lucide Icons -->
+   <script src="https://unpkg.com/lucide@latest"></script>
+   <style>
+       body {
+           font-family: 'M PLUS Rounded 1c', sans-serif;
+           background-color: #f0f9ff;
+           color: #1e293b;
+           user-select: none;
+       }
+       .kanji-font {
+           font-family: 'Klee One', serif;
+       }
+       /* 手書きキャンバスの枠線（漢字練習帳風） */
+       .kanji-grid {
+           background-image:
+               linear-gradient(to right, transparent 49.5%, #cbd5e1 49.5%, #cbd5e1 50.5%, transparent 50.5%),
+               linear-gradient(to bottom, transparent 49.5%, #cbd5e1 49.5%, #cbd5e1 50.5%, transparent 50.5%);
+           background-size: 100% 100%;
+       }
+       /* ボタンの押下アニメーション */
+       .btn-push {
+           transition: transform 0.1s ease, box-shadow 0.1s ease;
+       }
+       .btn-push:active {
+           transform: translateY(2px);
+       }
+       /* ゲーム用アニメーション */
+       @keyframes float {
+           0%, 100% { transform: translateY(0px); }
+           50% { transform: translateY(-8px); }
+       }
+       .animate-float {
+           animation: float 2.5s ease-in-out infinite;
+       }
+       @keyframes shake {
+           0%, 100% { transform: translateX(0); }
+           20% { transform: translateX(-8px) rotate(-3deg); }
+           40% { transform: translateX(8px) rotate(3deg); }
+           60% { transform: translateX(-6px); }
+           80% { transform: translateX(6px); }
+       }
+       .animate-shake {
+           animation: shake 0.4s ease-in-out;
+       }
+       @keyframes slash {
+           0% { transform: scale(0.5) rotate(-20deg); opacity: 0; }
+           50% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+           100% { transform: scale(1) rotate(0deg); opacity: 0; }
+       }
+       .animate-slash {
+           animation: slash 0.45s ease-out forwards;
+       }
+   </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-indigo-50 via-sky-50 to-emerald-50">
+
+   <!-- ヘッダー（ステータスバー風） -->
+   <header class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-600 text-white shadow-lg sticky top-0 z-20">
+       <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between">
+           <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+               <div class="bg-amber-400 text-indigo-950 p-1.5 rounded-xl font-extrabold text-xl leading-none shadow-inner">⚔️</div>
+               <div>
+                   <h1 class="font-extrabold text-base sm:text-lg tracking-wide leading-tight">漢字クエスト50</h1>
+                   <div class="text-[11px] text-sky-100 font-bold flex items-center gap-2">
+                       <span>Lv.<span id="player-level" class="text-amber-300 text-sm">1</span></span>
+                       <span>|</span>
+                       <span>XP: <span id="player-xp">0</span></span>
+                   </div>
+               </div>
+           </div>
+           <div class="flex items-center gap-2">
+               <button onclick="toggleSound()" id="sound-btn" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-full flex items-center gap-1 transition font-bold">
+                   <i data-lucide="volume-2" class="w-4 h-4"></i>
+                   <span class="hidden sm:inline">音あり</span>
+               </button>
+               <button onclick="goHome()" id="home-btn" class="hidden text-xs bg-indigo-900/50 hover:bg-indigo-900/80 px-3 py-1.5 rounded-full flex items-center gap-1 transition font-bold">
+                   <i data-lucide="home" class="w-4 h-4"></i>
+                   <span>まちへ戻る</span>
+               </button>
+           </div>
+       </div>
+   </header>
+
+   <!-- メインコンテンツエリア -->
+   <main class="flex-grow max-w-3xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+       <!-- 1. トップ画面（冒険の出発画面） -->
+       <div id="screen-home" class="space-y-5">
+           <!-- プレイヤー＆ランクカード -->
+           <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-indigo-100 relative overflow-hidden">
+               <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                   <div class="flex items-center gap-4">
+                       <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center text-4xl shadow-md border-2 border-white">
+                           🛡️
+                       </div>
+                       <div class="text-left">
+                           <div class="inline-block bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-1">
+                               称号：<span id="player-title">みならい漢字剣士</span>
+                           </div>
+                           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">
+                               漢字モンスターをたおそう！
+                           </h2>
+                           <p class="text-xs sm:text-sm text-slate-500 font-bold">
+                               正解してモンスターにダメージ！50問クリアでボス撃破！
+                           </p>
+                       </div>
+                   </div>
+                   <!-- 討伐数バッジ -->
+                   <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2 text-center shrink-0">
+                       <div class="text-[11px] font-bold text-amber-700">たおした数</div>
+                       <div class="text-2xl font-extrabold text-amber-600"><span id="total-defeated">0</span> <span class="text-xs">匹</span></div>
+                   </div>
+               </div>
+               <!-- 経験値バー -->
+               <div class="mt-4">
+                   <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                       <span>次のレベルまで</span>
+                       <span id="xp-next-text">あと 100 XP</span>
+                   </div>
+                   <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                       <div id="xp-bar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
+                   </div>
+               </div>
+           </div>
+
+           <!-- クエスト選択カード -->
+           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+               <!-- ヤマ張り厳選10文字モード（最優先） -->
+               <button onclick="startYamahariQuiz()" class="sm:col-span-2 btn-push bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 text-white rounded-3xl p-6 text-left shadow-lg border-b-4 border-rose-800 flex flex-col justify-between group relative overflow-hidden">
+                   <div class="flex items-center justify-between mb-2">
+                       <span class="bg-slate-900 text-amber-300 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">🎯 必勝ヤマ張り作戦（10文字厳選）</span>
+                       <span class="text-3xl group-hover:scale-125 transition">🏆</span>
+                   </div>
+                   <h3 class="text-2xl font-extrabold mb-1">厳選10文字を100%マスターする！</h3>
+                   <p class="text-sm text-amber-50 font-bold">赤丸つき＆狙われやすい漢字「命・豆・主・皿・血・起・待・談・消・終」の10文字に絞って徹底特訓！</p>
+                   <div class="mt-4 font-extrabold text-sm flex items-center gap-1 bg-white text-rose-700 w-fit px-5 py-2 rounded-full shadow">
+                       <span>🔥 厳選10文字の特訓スタート！</span>
+                   </div>
+               </button>
+
+               <!-- 本番そっくり：書き取り＋送りがな 50問クエスト -->
+               <button onclick="startQuiz('writing', 50)" class="sm:col-span-2 btn-push bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-600 hover:from-emerald-600 hover:to-cyan-700 text-white rounded-3xl p-5 text-left shadow-md border-b-4 border-teal-800 flex flex-col justify-between group relative overflow-hidden">
+                   <div class="flex items-center justify-between mb-1">
+                       <span class="bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm">👑 ラスボス戦（本番50問）</span>
+                       <span class="text-2xl group-hover:scale-125 transition">🐉</span>
+                   </div>
+                   <h3 class="text-xl font-extrabold mb-1">全57文字から 書き取り＋送りがな 50問クエスト</h3>
+                   <p class="text-xs sm:text-sm text-emerald-50 font-bold">本番と同じ50問チャレンジ！実力を試したいときはこちら！</p>
+               </button>
+
+               <!-- 送りがな集中特訓 -->
+               <button onclick="startOkuriganaQuiz()" class="btn-push bg-white hover:bg-purple-50 border-2 border-purple-200 border-b-4 rounded-2xl p-5 text-left shadow-sm flex flex-col justify-between group">
+                   <div>
+                       <div class="flex items-center justify-between mb-2">
+                           <span class="bg-purple-100 text-purple-700 font-extrabold text-xs px-2.5 py-1 rounded-lg">🔮 まほう修行</span>
+                           <span class="text-2xl group-hover:scale-110 transition">🧙‍♂️</span>
+                       </div>
+                       <h3 class="text-lg font-extrabold text-slate-800 mb-1">送りがなモンスター特訓</h3>
+                       <p class="text-xs text-slate-500 font-bold">「消す・消える」「終わる・終える」など、ひっかけ送りがなを集中攻撃！</p>
+                   </div>
+                   <div class="mt-3 text-purple-600 font-extrabold text-sm flex items-center gap-1">
+                       <span>修行する</span>
+                       <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                   </div>
+               </button>
+
+               <!-- 10問ミニクエスト -->
+               <button onclick="startQuiz('writing', 10)" class="btn-push bg-white hover:bg-amber-50 border-2 border-amber-200 border-b-4 rounded-2xl p-5 text-left shadow-sm flex flex-col justify-between group">
+                   <div>
+                       <div class="flex items-center justify-between mb-2">
+                           <span class="bg-amber-100 text-amber-800 font-extrabold text-xs px-2.5 py-1 rounded-lg">⚡ クイックバトル</span>
+                           <span class="text-2xl group-hover:scale-110 transition">🐺</span>
+                       </div>
+                       <h3 class="text-lg font-extrabold text-slate-800 mb-1">10問パトロール</h3>
+                       <p class="text-xs text-slate-500 font-bold">時間が少ない時はこれ！10問連続でモンスターをたおそう！</p>
+                   </div>
+                   <div class="mt-3 text-amber-600 font-extrabold text-sm flex items-center gap-1">
+                       <span>パトロールへ</span>
+                       <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                   </div>
+               </button>
+
+               <!-- 苦手克服モード -->
+               <button id="btn-weakness" onclick="startWeaknessQuiz()" class="btn-push bg-white hover:bg-rose-50 border-2 border-rose-200 border-b-4 rounded-2xl p-5 text-left shadow-sm flex flex-col justify-between group">
+                   <div>
+                       <div class="flex items-center justify-between mb-2">
+                           <span class="bg-rose-100 text-rose-700 font-extrabold text-xs px-2.5 py-1 rounded-lg">🔥 リベンジ戦</span>
+                           <span class="text-2xl group-hover:scale-110 transition">👹</span>
+                       </div>
+                       <h3 class="text-lg font-extrabold text-slate-800 mb-1">にがした敵にリベンジ</h3>
+                       <p class="text-xs text-slate-500 font-bold">まちがえた問題（残り <span id="weakness-count" class="font-extrabold text-rose-600">0</span> 匹）をたおしてゼロにしよう！</p>
+                   </div>
+                   <div class="mt-3 text-rose-600 font-extrabold text-sm flex items-center gap-1">
+                       <span>リベンジする</span>
+                       <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                   </div>
+               </button>
+
+               <!-- 読み方スピードバトル -->
+               <button onclick="startQuiz('reading', 50)" class="btn-push bg-white hover:bg-sky-50 border-2 border-sky-200 border-b-4 rounded-2xl p-5 text-left shadow-sm flex flex-col justify-between group">
+                   <div>
+                       <div class="flex items-center justify-between mb-2">
+                           <span class="bg-sky-100 text-sky-700 font-extrabold text-xs px-2.5 py-1 rounded-lg">⚡ 4択スピード戦</span>
+                           <span class="text-2xl group-hover:scale-110 transition">🦇</span>
+                       </div>
+                       <h3 class="text-lg font-extrabold text-slate-800 mb-1">読み方スピードバトル</h3>
+                       <p class="text-xs text-slate-500 font-bold">4択でテンポよく連続コンボをきめよう！</p>
+                   </div>
+                   <div class="mt-3 text-sky-600 font-extrabold text-sm flex items-center gap-1">
+                       <span>バトル開始</span>
+                       <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                   </div>
+               </button>
+           </div>
+
+           <!-- 出題範囲一覧ボタン -->
+           <div class="text-center pt-1">
+               <button onclick="showKanjiList()" class="text-slate-600 hover:text-indigo-600 text-sm font-extrabold underline flex items-center justify-center gap-1 mx-auto">
+                   <i data-lucide="book-open" class="w-4 h-4"></i>
+                   <span>漢字ずかん（全<span id="total-pool-count">0</span>問）を見る</span>
+               </button>
+           </div>
+       </div>
+
+       <!-- 2. バトル（クイズ進行）画面 -->
+       <div id="screen-quiz" class="hidden space-y-4">
+           <!-- バトルステータス＆モンスターエリア -->
+           <div class="bg-gradient-to-b from-slate-800 to-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-xl border-2 border-slate-700 relative overflow-hidden">
+               <!-- 上部：ステージ進捗＆コンボ -->
+               <div class="flex justify-between items-center text-xs font-extrabold mb-3">
+                   <span class="bg-indigo-600 px-3 py-1 rounded-full" id="quiz-mode-badge">クエスト</span>
+                   <span class="text-amber-300 text-sm">ステージ <span id="q-current" class="text-lg">1</span> / <span id="q-total">50</span></span>
+                   <div class="flex items-center gap-2">
+                       <span id="combo-badge" class="hidden bg-gradient-to-r from-orange-500 to-rose-500 text-white px-2.5 py-0.5 rounded-full animate-bounce">
+                           🔥 <span id="combo-count">2</span>コンボ!
+                       </span>
+                       <span class="text-emerald-400">撃破: <span id="q-score">0</span></span>
+                   </div>
+               </div>
+
+               <!-- モンスター表示エリア -->
+               <div class="flex items-center justify-between bg-slate-800/80 rounded-2xl p-3 sm:p-4 border border-slate-700 relative">
+                   <div class="space-y-1.5 flex-1">
+                       <div class="flex items-center gap-2">
+                           <span id="monster-tag" class="text-[10px] font-extrabold bg-rose-600 px-2 py-0.5 rounded">Lv.3 モンスター</span>
+                           <span id="monster-name" class="font-extrabold text-sm sm:text-base text-amber-200">カゲオクリスライム</span>
+                       </div>
+                       <!-- モンスターHPバー -->
+                       <div class="w-full max-w-xs bg-slate-950 rounded-full h-3 p-0.5 border border-slate-600">
+                           <div id="monster-hp-bar" class="bg-gradient-to-r from-rose-500 to-amber-400 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                       </div>
+                       <div class="text-[11px] text-slate-300 font-bold" id="battle-log">
+                           モンスターがあらわれた！漢字でこうげきだ！
+                       </div>
+                   </div>
+                   <!-- モンスターアイコン＆斬撃エフェクト -->
+                   <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                       <div id="monster-sprite" class="text-5xl sm:text-6xl animate-float select-none">👾</div>
+                       <div id="slash-effect" class="hidden absolute inset-0 flex items-center justify-center text-5xl pointer-events-none">💥</div>
+                   </div>
+               </div>
+
+               <!-- 全体進捗バー -->
+               <div class="w-full bg-slate-700 rounded-full h-1.5 mt-3 overflow-hidden">
+                   <div id="progress-bar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-300" style="width: 2%"></div>
+               </div>
+           </div>
+
+           <!-- 問題カード -->
+           <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-slate-100 text-center space-y-5">
+               <div class="inline-block bg-indigo-50 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full" id="q-instruction">
+                   太字の漢字の「読みがな」をえらぼう
+               </div>
+
+               <!-- 問題文 -->
+               <div id="q-sentence" class="text-2xl sm:text-3xl font-bold leading-relaxed tracking-wider text-slate-800 py-1">
+                   <!-- JSで動的に挿入 -->
+               </div>
+
+               <!-- 読み問題用：4択エリア -->
+               <div id="area-reading" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                   <!-- JSで選択肢ボタンを生成 -->
+               </div>
+
+               <!-- 書き取り問題用：手書きキャンバス＆答え合わせエリア -->
+               <div id="area-writing" class="hidden space-y-4">
+                   <div class="flex flex-col items-center">
+                       <div class="flex items-center justify-between w-64 sm:w-72 mb-1">
+                           <span class="text-xs font-extrabold text-slate-500">✍️ ここに書いてこうげき！</span>
+                           <button onclick="clearCanvas()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+                               <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                               <span>書きなおす</span>
+                           </button>
+                       </div>
+                       <canvas id="handwriting-canvas" class="kanji-grid border-4 border-indigo-300 rounded-2xl bg-white shadow-inner cursor-crosshair touch-none"></canvas>
+                   </div>
+
+                   <!-- 答えを見るボタン -->
+                   <div id="writing-check-btn-area">
+                       <button onclick="revealWritingAnswer()" class="btn-push w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-lg px-8 py-3.5 rounded-2xl shadow-md border-b-4 border-orange-700">
+                           ⚔️ こうげき！（答えを見る）
+                       </button>
+                   </div>
+
+                   <!-- 答え表示＆自己採点エリア -->
+                   <div id="writing-answer-area" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-4">
+                       <div>
+                           <div id="writing-answer-label" class="text-xs font-extrabold text-amber-800 mb-1">正解の漢字（とめ・はね・送りがなをチェック！）</div>
+                           <div id="writing-correct-kanji" class="kanji-font text-5xl sm:text-6xl text-slate-900 font-bold tracking-widest">
+                               <!-- 正解漢字 -->
+                           </div>
+                           <div id="writing-hint" class="text-xs text-slate-700 mt-2 font-bold bg-white/80 py-1 px-3 rounded-lg inline-block"></div>
+                       </div>
+                       <div class="grid grid-cols-2 gap-3 pt-1">
+                           <button onclick="recordWritingResult(true)" class="btn-push bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl shadow border-b-4 border-emerald-700 flex items-center justify-center gap-1.5">
+                               <span>💥 会心の一撃！（正解）</span>
+                           </button>
+                           <button onclick="recordWritingResult(false)" class="btn-push bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-3.5 rounded-xl shadow border-b-4 border-rose-700 flex items-center justify-center gap-1.5">
+                               <span>💦 ミス…（まちがい）</span>
+                           </button>
+                       </div>
+                   </div>
+               </div>
+           </div>
+
+           <!-- 読み問題回答後のフィードバック＆次へボタン -->
+           <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 shadow-md border-2 transition-all">
+               <div class="flex items-center justify-between gap-4">
+                   <div class="flex items-center gap-3">
+                       <div id="feedback-icon" class="p-2 rounded-full"></div>
+                       <div>
+                           <div id="feedback-title" class="font-extrabold text-lg"></div>
+                           <div id="feedback-detail" class="text-sm font-bold"></div>
+                       </div>
+                   </div>
+                   <button onclick="nextQuestion()" class="btn-push bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-6 py-3 rounded-xl shrink-0 flex items-center gap-1 shadow">
+                       <span>つぎへ</span>
+                       <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                   </button>
+               </div>
+           </div>
+       </div>
+
+       <!-- 3. 結果発表画面 -->
+       <div id="screen-result" class="hidden space-y-6">
+           <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-200 text-center space-y-4">
+               <div id="result-badge" class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1 rounded-full text-sm">
+                   🏆 クエストクリア！
+               </div>
+               <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800" id="result-message">
+                   よくがんばりました！
+               </h2>
+
+               <div class="py-3 bg-slate-50 rounded-2xl border border-slate-100">
+                   <div class="text-xs font-extrabold text-slate-500">たおしたモンスターの数</div>
+                   <div class="text-5xl sm:text-6xl font-extrabold text-indigo-600 my-1">
+                       <span id="result-score">0</span> <span class="text-2xl text-slate-400">/ <span id="result-total">50</span></span>
+                   </div>
+                   <div class="flex justify-center gap-4 text-sm font-extrabold mt-2">
+                       <span class="text-amber-600" id="result-percentage">正答率 0%</span>
+                       <span class="text-orange-600">最大 <span id="result-max-combo">0</span> コンボ！</span>
+                       <span class="text-emerald-600">+<span id="result-xp">0</span> XP獲得！</span>
+                   </div>
+               </div>
+
+               <div class="flex flex-wrap justify-center gap-3 pt-2">
+                   <button onclick="goHome()" class="btn-push bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold px-6 py-3 rounded-xl">
+                       まちへ戻る
+                   </button>
+                   <button id="btn-retry-wrong" onclick="startWeaknessQuiz()" class="hidden btn-push bg-rose-500 hover:bg-rose-600 text-white font-extrabold px-6 py-3 rounded-xl shadow border-b-4 border-rose-700">
+                       🔥 にがした敵にリベンジ！
+                   </button>
+               </div>
+           </div>
+
+           <!-- まちがえた問題リスト -->
+           <div id="result-wrong-section" class="hidden bg-white rounded-3xl p-6 shadow-md border border-slate-100 space-y-4">
+               <h3 class="font-extrabold text-lg text-rose-600 flex items-center gap-2">
+                   <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                   <span>今回にがしたモンスター（要復習！）</span>
+               </h3>
+               <div id="result-wrong-list" class="divide-y divide-slate-100">
+                   <!-- JSでリスト生成 -->
+               </div>
+           </div>
+       </div>
+
+       <!-- 4. 出題範囲一覧画面 -->
+       <div id="screen-list" class="hidden space-y-4">
+           <div class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+               <h2 class="font-extrabold text-lg text-slate-800">📖 漢字ずかん（全プリント範囲）</h2>
+               <button onclick="goHome()" class="text-sm bg-slate-200 hover:bg-slate-300 font-bold px-3 py-1.5 rounded-lg">閉じる</button>
+           </div>
+           <div id="kanji-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+               <!-- JSで全問題リストを生成 -->
+           </div>
+       </div>
+
+   </main>
+
+   <!-- メッセージ通知用トースト（alertの代わり） -->
+   <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white font-bold px-5 py-3 rounded-full shadow-lg text-sm opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+       メッセージ
+   </div>
+
+   <script>
+       // ==========================================
+       // 1. プリント7枚の「黄色い枠の新しい漢字」完全データベース
+       // ==========================================
+       const QUESTION_BANK = [
+           // --- プリント54（黄色い枠：想・写・真・列・血・暗・橋・暑） ---
+           { id: 1, target: "想", kanji: "発想", reading: "はっそう", sentence: "おもしろい発【想】。", hint: "「想」は「木」＋「目」＋「心」（13画）", unit: "54" },
+           { id: 2, target: "想", kanji: "空想", reading: "くうそう", sentence: "空【想】の物語。", hint: "「想」は「木」＋「目」＋「心」（13画）", unit: "54" },
+           { id: 3, target: "写", kanji: "写生", reading: "しゃせい", sentence: "花を【写】生する。", hint: "「写」の1画目はワかんむり（ウかんむりにしない）", unit: "54" },
+           { id: 4, target: "写", kanji: "写す", reading: "うつす", sentence: "文を書き【写す】。", hint: "送りがな注意：「写」＋「す」", unit: "54", isOkurigana: true },
+           { id: 5, target: "真", kanji: "真意", reading: "しんい", sentence: "【真】意をたしかめる。", hint: "「真」の中の横線は3本！", unit: "54" },
+           { id: 6, target: "真", kanji: "真ん中", reading: "まんなか", sentence: "【真ん】中におく。", hint: "送りがな注意：「真」＋「ん」", unit: "54", isOkurigana: true },
+           { id: 7, target: "列", kanji: "一列", reading: "いちれつ", sentence: "一【列】にならぶ。", hint: "「列」は6画", unit: "54" },
+           { id: 8, target: "列", kanji: "行列", reading: "ぎょうれつ", sentence: "長い行【列】ができる。", hint: "「列」は6画", unit: "54" },
+           { id: 9, target: "血", kanji: "血", reading: "ち", sentence: "【血】がにじむ。", hint: "「皿」の上にちょん（6画）", unit: "54" },
+           { id: 10, target: "血", kanji: "出血", reading: "しゅっけつ", sentence: "出【血】が止まる。", hint: "「鼻血」は「はなぢ」と読む", unit: "54" },
+           { id: 11, target: "暗", kanji: "暗い", reading: "くらい", sentence: "外が【暗い】。", hint: "送りがな注意：「暗」＋「い」", unit: "54", isOkurigana: true },
+           { id: 12, target: "暗", kanji: "暗算", reading: "あんざん", sentence: "【暗】算で答える。", hint: "「暗」は13画（日＋音）", unit: "54" },
+           { id: 13, target: "橋", kanji: "橋", reading: "はし", sentence: "川に【橋】をかける。", hint: "きへんに「喬」（16画）", unit: "54" },
+           { id: 14, target: "橋", kanji: "歩道橋", reading: "ほどうきょう", sentence: "歩道【橋】をわたる。", hint: "きへんに「喬」（16画）", unit: "54" },
+           { id: 15, target: "暑", kanji: "暑い", reading: "あつい", sentence: "【暑い】日がつづく。", hint: "送りがな注意：「暑」＋「い」（日の下のノを忘れない）", unit: "54", isOkurigana: true },
+           { id: 16, target: "暑", kanji: "暑中見舞い", reading: "しょちゅうみまい", sentence: "【暑】中見舞いを出す。", hint: "「暑」は12画", unit: "54" },
+
+           // --- プリント55（黄色い枠：寒・軽・命・第） ---
+           { id: 17, target: "寒", kanji: "寒い", reading: "さむい", sentence: "【寒い】冬が来る。", hint: "送りがな注意：「寒」＋「い」", unit: "55", isOkurigana: true },
+           { id: 18, target: "寒", kanji: "寒中", reading: "かんちゅう", sentence: "【寒】中水泳を行う。", hint: "「寒」は12画", unit: "55" },
+           { id: 19, target: "軽", kanji: "軽い", reading: "かるい", sentence: "かばんが【軽い】。", hint: "送りがな注意：「軽」＋「い」", unit: "55", isOkurigana: true },
+           { id: 20, target: "軽", kanji: "軽食", reading: "けいしょく", sentence: "【軽】食をとる。", hint: "反対の意味は「重い」", unit: "55" },
+           { id: 21, target: "命", kanji: "命", reading: "いのち", sentence: "大切な【命】。", hint: "「人」＋「一」＋「口」＋「卩」（8画）", unit: "55" },
+           { id: 22, target: "命", kanji: "生命", reading: "せいめい", sentence: "多くの生【命】。", hint: "「命」は8画", unit: "55" },
+           { id: 23, target: "第", kanji: "第三回", reading: "だいさんかい", sentence: "【第】三回の大会。", hint: "「弟」と形が似ているので注意！たけかんむり", unit: "55" },
+           { id: 24, target: "第", kanji: "第一問", reading: "だいいちもん", sentence: "クイズの【第】一問。", hint: "「第」は11画", unit: "55" },
+
+           // --- プリント59（黄色い枠：返・主・州・屋・根・荷・守・役） ---
+           { id: 28, target: "返", kanji: "くり返す", reading: "くりかえす", sentence: "練習をくり【返す】。", hint: "送りがな注意：「返」＋「す」", unit: "59", isOkurigana: true },
+           { id: 29, target: "返", kanji: "返事", reading: "へんじ", sentence: "手紙の【返】事。", hint: "「反」＋しんにょう（7画）", unit: "59" },
+           { id: 30, target: "主", kanji: "主食", reading: "しゅしょく", sentence: "米を【主】食とする。", hint: "「王」の上に点（5画）", unit: "59" },
+           { id: 31, target: "主", kanji: "持ち主", reading: "もちぬし", sentence: "車の持ち【主】。", hint: "「主」は5画", unit: "59" },
+           { id: 32, target: "州", kanji: "本州", reading: "ほんしゅう", sentence: "本【州】の地図。", hint: "点とたてぼうの順番に注意（6画）", unit: "59" },
+           { id: 33, target: "州", kanji: "州", reading: "しゅう", sentence: "フロリダ【州】へ行く。", hint: "「州」は6画", unit: "59" },
+           { id: 34, target: "屋", kanji: "小屋", reading: "こや", sentence: "小【屋】をたてる。", hint: "「小家」と書かないように注意！", unit: "59" },
+           { id: 35, target: "屋", kanji: "屋内", reading: "おくない", sentence: "【屋】内プールで泳ぐ。", hint: "しかばねの中に「至」（9画）", unit: "59" },
+           { id: 36, target: "根", kanji: "根元", reading: "ねもと", sentence: "【根】元から切る。", hint: "きへんに「艮」（10画）", unit: "59" },
+           { id: 37, target: "根", kanji: "根気", reading: "こんき", sentence: "【根】気がある。", hint: "きへんに「艮」（10画）", unit: "59" },
+           { id: 38, target: "荷", kanji: "つみ荷", reading: "つみに", sentence: "つみ【荷】を下ろす。", hint: "くさかんむりに「何」（10画）", unit: "59" },
+           { id: 39, target: "荷", kanji: "荷台", reading: "にだい", sentence: "トラックの【荷】台。", hint: "くさかんむりに「何」（10画）", unit: "59" },
+           { id: 40, target: "守", kanji: "守る", reading: "まもる", sentence: "きそくを【守る】。", hint: "送りがな注意：「守」＋「る」", unit: "59", isOkurigana: true },
+           { id: 41, target: "守", kanji: "死守", reading: "ししゅ", sentence: "ゴールを死【守】する。", hint: "うかんむりに「寸」（6画）", unit: "59" },
+           { id: 42, target: "役", kanji: "役目", reading: "やくめ", sentence: "【役】目をはたす。", hint: "ぎょうにんべんに「殳」（7画）", unit: "59" },
+           { id: 43, target: "役", kanji: "役所", reading: "やくしょ", sentence: "【役】所に行く。", hint: "ぎょうにんべんに「殳」（7画）", unit: "59" },
+
+           // --- プリント60（黄色い枠：豆・育・消・取・期・畑・終） ---
+           { id: 44, target: "豆", kanji: "大豆", reading: "だいず", sentence: "大【豆】を食べる。", hint: "「豆」は7画", unit: "60" },
+           { id: 45, target: "豆", kanji: "豆", reading: "まめ", sentence: "【豆】をまく。", hint: "「豆」は7画", unit: "60" },
+           { id: 46, target: "育", kanji: "育つ", reading: "そだつ", sentence: "花が【育つ】。", hint: "送りがな注意：「育」＋「つ」（「育てる」と区別しよう）", unit: "60", isOkurigana: true },
+           { id: 47, target: "育", kanji: "体育", reading: "たいいく", sentence: "体【育】の時間。", hint: "「育」は8画", unit: "60" },
+           { id: 48, target: "消", kanji: "消火", reading: "しょうか", sentence: "【消】火活動をする。", hint: "さんずいに「肖」（10画）", unit: "60" },
+           { id: 49, target: "消", kanji: "消す", reading: "けす", sentence: "音を【消す】。", hint: "【プリント注意！】「消す」と「消える」の送りがなに注意！", unit: "60", isOkurigana: true },
+           { id: 50, target: "消", kanji: "消える", reading: "きえる", sentence: "火が【消える】。", hint: "【プリント注意！】「消」＋「える」（「消す」と区別！）", unit: "60", isOkurigana: true },
+           { id: 51, target: "取", kanji: "取る", reading: "とる", sentence: "メモを【取る】。", hint: "送りがな注意：「取」＋「る」（右の「又」に注意）", unit: "60", isOkurigana: true },
+           { id: 52, target: "取", kanji: "先取点", reading: "せんしゅてん", sentence: "先【取】点を決める。", hint: "「耳」＋「又」（8画）", unit: "60" },
+           { id: 53, target: "期", kanji: "期間", reading: "きかん", sentence: "長い【期】間。", hint: "「其」＋「月」（12画）", unit: "60" },
+           { id: 54, target: "期", kanji: "期日", reading: "きじつ", sentence: "【期】日までに出す。", hint: "「其」＋「月」（12画）", unit: "60" },
+           { id: 55, target: "畑", kanji: "畑", reading: "はたけ", sentence: "【畑】をたがやす。", hint: "ひへんに「田」（9画）", unit: "60" },
+           { id: 56, target: "畑", kanji: "田畑", reading: "たはた", sentence: "広い田【畑】。", hint: "ひへんに「田」（9画）", unit: "60" },
+           { id: 57, target: "終", kanji: "終わる", reading: "おわる", sentence: "話が【終わる】。", hint: "送りがな注意：「終」＋「わる」（「終える」と区別しよう）", unit: "60", isOkurigana: true },
+           { id: 58, target: "終", kanji: "終点", reading: "しゅうてん", sentence: "【終】点でおりる。", hint: "いとへんに「冬」（11画）", unit: "60" },
+
+           // --- プリント67・68・69（黄色い枠：福・急・起・苦・待・談・鼻・歯・央・階・委・級・昭・和・駅・皮・皿） ---
+           { id: 59, target: "福", kanji: "福", reading: "ふく", sentence: "【福】をよぶ。福は内。", hint: "しめすへん（ネ）＋「一」＋「口」＋「田」（13画）", unit: "67" },
+           { id: 60, target: "急", kanji: "大急ぎ", reading: "おおいそぎ", sentence: "大【急ぎ】で行く。", hint: "送りがな注意：「急」＋「ぎ」", unit: "67", isOkurigana: true },
+           { id: 61, target: "急", kanji: "急に", reading: "きゅうに", sentence: "【急】に止まる。", hint: "「急」は9画", unit: "67" },
+           { id: 62, target: "起", kanji: "起きる", reading: "おきる", sentence: "事けんが【起きる】。", hint: "送りがな注意：「起」＋「きる」（「起こす」と区別）", unit: "67", isOkurigana: true },
+           { id: 63, target: "起", kanji: "起用", reading: "きよう", sentence: "主役に【起】用する。", hint: "「走」＋「己」（10画）", unit: "67" },
+           { id: 64, target: "苦", kanji: "苦心", reading: "くしん", sentence: "【苦】心の作。", hint: "くさかんむりに「古」（8画）", unit: "67" },
+           { id: 65, target: "苦", kanji: "苦い", reading: "にがい", sentence: "【苦い】お茶。", hint: "送りがな注意：「苦」＋「い」", unit: "67", isOkurigana: true },
+           { id: 66, target: "待", kanji: "待つ", reading: "まつ", sentence: "電車を【待つ】。", hint: "送りがな注意：「待」＋「つ」（「持」とまちがえない！）", unit: "67", isOkurigana: true },
+           { id: 67, target: "待", kanji: "期待", reading: "きたい", sentence: "期【待】が大きい。", hint: "ぎょうにんべんに「寺」（9画）", unit: "67" },
+           { id: 68, target: "談", kanji: "面談", reading: "めんだん", sentence: "先生との面【談】。", hint: "ごんべんに「炎」（15画）", unit: "67" },
+           { id: 69, target: "談", kanji: "じょう談", reading: "じょうだん", sentence: "じょう【談】を言う。", hint: "ごんべんに「炎」（15画）", unit: "67" },
+           { id: 70, target: "鼻", kanji: "鼻", reading: "はな", sentence: "ぞうの【鼻】。", hint: "「自」＋「田」＋「廾」（14画）", unit: "67" },
+           { id: 71, target: "鼻", kanji: "鼻声", reading: "はなごえ", sentence: "【鼻】声になる。", hint: "「鼻」は14画", unit: "67" },
+           { id: 72, target: "歯", kanji: "歯", reading: "は", sentence: "【歯】をみがく。", hint: "「止」の下に「米」の枠（12画）", unit: "67" },
+           { id: 73, target: "歯", kanji: "にゅう歯", reading: "にゅうし", sentence: "にゅう【歯】がぬける。", hint: "「歯」は12画", unit: "67" },
+           { id: 74, target: "央", kanji: "中央", reading: "ちゅうおう", sentence: "中【央】広場に集まる。", hint: "「央」は5画", unit: "68" },
+           { id: 75, target: "階", kanji: "上の階", reading: "うえのかい", sentence: "上の【階】に行く。", hint: "こざとへんに「皆」（12画）", unit: "68" },
+           { id: 76, target: "階", kanji: "五階だて", reading: "ごかいだて", sentence: "五【階】だてのビル。", hint: "こざとへんに「皆」（12画）", unit: "68" },
+           { id: 77, target: "委", kanji: "委員", reading: "いいん", sentence: "【委】員を決める。", hint: "「禾（のぎへん）」＋「女」（8画）", unit: "68" },
+           { id: 78, target: "委", kanji: "委ねる", reading: "ゆだねる", sentence: "はんだんを【委ねる】。", hint: "送りがな注意：「委」＋「ねる」", unit: "68", isOkurigana: true },
+           { id: 79, target: "級", kanji: "級友", reading: "きゅうゆう", sentence: "【級】友と遊ぶ。", hint: "いとへんに「及」（右のつくりは一画で書くよ）", unit: "68" },
+           { id: 80, target: "級", kanji: "下級生", reading: "かきゅうせい", sentence: "下【級】生の世話をする。", hint: "「級」は9画", unit: "68" },
+           { id: 81, target: "昭", kanji: "昭和", reading: "しょうわ", sentence: "【昭】和の生まれ。", hint: "「日」＋「召」（9画）", unit: "68" },
+           { id: 82, target: "和", kanji: "温和", reading: "おんわ", sentence: "温【和】な人。", hint: "のぎへんに「口」（8画）", unit: "68" },
+           { id: 83, target: "和", kanji: "平和", reading: "へいわ", sentence: "平【和】な世の中。", hint: "のぎへんに「口」（8画）", unit: "68" },
+           { id: 84, target: "駅", kanji: "駅前", reading: "えきまえ", sentence: "【駅】前の広場。", hint: "うまへんに「尺」（14画）", unit: "68" },
+           { id: 85, target: "駅", kanji: "駅", reading: "えき", sentence: "【駅】まで歩く。", hint: "うまへんに「尺」（14画）", unit: "68" },
+           { id: 86, target: "皮", kanji: "皮", reading: "かわ", sentence: "木の【皮】をはぐ。", hint: "書き順に注意（5画）", unit: "68" },
+           { id: 87, target: "皮", kanji: "動物の皮", reading: "どうぶつのかわ", sentence: "動物の【皮】。", hint: "書き順に注意（5画）", unit: "68" },
+           { id: 88, target: "皿", kanji: "皿", reading: "さら", sentence: "大きな【皿】。", hint: "「皿」は5画（「血」と形が似ている）", unit: "69" },
+
+           // --- プリント74・75（黄色い枠：短・息・美・転・病・医・飲・重・配・度・幸・流・族） ---
+           { id: 94, target: "短", kanji: "短文", reading: "たんぶん", sentence: "【短】文を作る。", hint: "やへんに「豆」（12画）", unit: "74" },
+           { id: 95, target: "短", kanji: "短く", reading: "みじかく", sentence: "【短く】切る。", hint: "送りがな注意：「短」＋「く」", unit: "74", isOkurigana: true },
+           { id: 96, target: "息", kanji: "息", reading: "いき", sentence: "【息】をすう。", hint: "「自」＋「心」（10画）", unit: "74" },
+           { id: 97, target: "息", kanji: "生息", reading: "せいそく", sentence: "川に生【息】する。", hint: "「自」＋「心」（10画）", unit: "74" },
+           { id: 98, target: "美", kanji: "美しい", reading: "うつくしい", sentence: "【美しい】心。", hint: "送りがな注意：「美」＋「しい」", unit: "74", isOkurigana: true },
+           { id: 99, target: "美", kanji: "美点", reading: "びてん", sentence: "【美】点をほめる。", hint: "「美」は9画", unit: "74" },
+           { id: 100, target: "転", kanji: "転ぶ", reading: "ころぶ", sentence: "坂道で【転ぶ】。", hint: "送りがな注意：「転」＋「ぶ」（「転がる」と区別）", unit: "74", isOkurigana: true },
+           { id: 101, target: "転", kanji: "自転車", reading: "じてんしゃ", sentence: "新しい自【転】車。", hint: "くるまへんに「云」（11画）", unit: "74" },
+           { id: 102, target: "病", kanji: "病室", reading: "びょうしつ", sentence: "しずかな【病】室。", hint: "やまいだれに「丙」（10画）", unit: "74" },
+           { id: 103, target: "病", kanji: "病", reading: "やまい", sentence: "【病】がなおる。", hint: "やまいだれに「丙」（10画）", unit: "74" },
+           { id: 104, target: "医", kanji: "名医", reading: "めいい", sentence: "名【医】になる。", hint: "「一」の次に「矢」を書いて、最後に「∟」", unit: "74" },
+           { id: 105, target: "医", kanji: "医学部", reading: "いがくぶ", sentence: "【医】学部に入る。", hint: "「医」は7画", unit: "74" },
+           { id: 106, target: "飲", kanji: "飲む", reading: "のむ", sentence: "麦茶を【飲む】。", hint: "送りがな注意：「飲」＋「む」", unit: "74", isOkurigana: true },
+           { id: 107, target: "飲", kanji: "飲食店", reading: "いんしょくてん", sentence: "【飲】食店に入る。", hint: "しょくへんに「欠」（12画）", unit: "74" },
+           { id: 108, target: "重", kanji: "重い", reading: "おもい", sentence: "【重い】本。", hint: "送りがな注意：「重」＋「い」", unit: "74", isOkurigana: true },
+           { id: 109, target: "重", kanji: "重大", reading: "じゅうだい", sentence: "【重】大な出来事。", hint: "「重」は9画", unit: "74" },
+           { id: 110, target: "配", kanji: "配たつ", reading: "はいたつ", sentence: "手紙の【配】たつ。", hint: "とりへんに「己」（左を「西」にしない！）", unit: "75" },
+           { id: 111, target: "配", kanji: "気を配る", reading: "きをくばる", sentence: "気を【配る】。", hint: "送りがな注意：「配」＋「る」", unit: "75", isOkurigana: true },
+           { id: 112, target: "度", kanji: "何度も", reading: "なんども", sentence: "何【度】も読む。", hint: "まだれに「廿」＋「又」（9画）", unit: "75" },
+           { id: 113, target: "度", kanji: "温度", reading: "おんど", sentence: "温【度】が高い。", hint: "「度」は9画", unit: "75" },
+           { id: 114, target: "幸", kanji: "幸せ", reading: "しあわせ", sentence: "【幸せ】になる。", hint: "送りがな注意：「幸」＋「せ」（土の下を「羊」にしない！）", unit: "75", isOkurigana: true },
+           { id: 115, target: "幸", kanji: "幸い", reading: "さいわい", sentence: "【幸い】元気だ。", hint: "送りがな注意：「幸」＋「い」", unit: "75", isOkurigana: true },
+           { id: 116, target: "流", kanji: "上流", reading: "じょうりゅう", sentence: "川の上【流】。", hint: "さんずいに「㐬」（右上の点を忘れない）", unit: "75" },
+           { id: 117, target: "流", kanji: "流れる", reading: "ながれる", sentence: "あせが【流れる】。", hint: "送りがな注意：「流」＋「れる」（「流す」と区別）", unit: "75", isOkurigana: true },
+           { id: 118, target: "族", kanji: "家族", reading: "かぞく", sentence: "家【族】ですごす。", hint: "かたへん（方）＋「𠂉」＋「矢」（11画）", unit: "75" },
+           { id: 119, target: "族", kanji: "親族", reading: "しんぞく", sentence: "親【族】が集まる。", hint: "「族」は11画", unit: "75" }
+       ];
+
+       // データの正規化（readingOverride対応）
+       QUESTION_BANK.forEach(q => {
+           if (q.readingOverride) q.reading = q.readingOverride;
+       });
+
+       // ==========================================
+       // 2. ゲーム用データ（モンスター・効果音・ステータス）
+       // ==========================================
+       const MONSTERS = [
+           { emoji: "👾", name: "カゲオクリスライム" },
+           { emoji: "🦇", name: "ヨルノクラヤミコウモリ" },
+           { emoji: "🐺", name: "フユカゼウルフ" },
+           { emoji: "👻", name: "オクリガナゴースト" },
+           { emoji: "🐗", name: "ハタケイノシシ" },
+           { emoji: "🦂", name: "トゲトゲサソリ" },
+           { emoji: "🐙", name: "スミハキオクトパス" },
+           { emoji: "🦖", name: "カンジザウルス" }
+       ];
+       const MID_BOSSES = [
+           { emoji: "👹", name: "【中ボス】赤鬼カンジ鬼" },
+           { emoji: "🧙‍♂️", name: "【中ボス】送りがな大魔導士" },
+           { emoji: "🤖", name: "【中ボス】メカ漢字ゴーレム" }
+       ];
+       const FINAL_BOSS = { emoji: "🐉", name: "【ラスボス】漢字大魔王ドラゴン" };
+
+       const TITLES = [
+           "みならい漢字剣士",
+           "一人前の漢字ハンター",
+           "漢字マスターナイト",
+           "送りがなの達人",
+           "伝説の漢字勇者",
+           "50問制覇の覇王"
+       ];
+
+       let soundEnabled = true;
+       let synth = null;
+
+       function playSound(type) {
+           if (!soundEnabled) return;
+           try {
+               if (!synth) {
+                   synth = new Tone.PolySynth(Tone.Synth).toDestination();
+               }
+               if (Tone.context.state !== 'running') {
+                   Tone.start();
+               }
+               const now = Tone.now();
+               if (type === 'attack') {
+                   synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+               } else if (type === 'boss_kill') {
+                   synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+               } else if (type === 'miss') {
+                   synth.triggerAttackRelease(["A3", "Eb3"], "8n", now);
+               } else if (type === 'clear') {
+                   synth.triggerAttackRelease("C5", "16n", now);
+                   synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                   synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                   synth.triggerAttackRelease("C6", "4n", now + 0.3);
+               }
+           } catch (e) {
+               // 音声再生エラーは無視
+           }
+       }
+
+       function toggleSound() {
+           soundEnabled = !soundEnabled;
+           const btn = document.getElementById('sound-btn');
+           if (soundEnabled) {
+               btn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i><span class="hidden sm:inline">音あり</span>';
+               showToast("効果音をONにしました");
+           } else {
+               btn.innerHTML = '<i data-lucide="volume-x" class="w-4 h-4"></i><span class="hidden sm:inline">音なし</span>';
+               showToast("効果音をOFFにしました");
+           }
+           lucide.createIcons();
+       }
+
+       // ==========================================
+       // 3. 状態管理変数
+       // ==========================================
+       let currentQuestions = [];
+       let currentIndex = 0;
+       let score = 0;
+       let combo = 0;
+       let maxCombo = 0;
+       let sessionXp = 0;
+       let wrongInSession = [];
+       let quizMode = 'reading'; // 'reading' | 'writing' | 'mix'
+       let currentItemType = 'reading'; // 個別の問題のタイプ
+       let isAnswered = false;
+
+       // ローカルストレージからプレイヤーデータ・苦手問題IDを読み込み
+       let weaknessIds = JSON.parse(localStorage.getItem('kanji_weakness_ids') || '[]');
+       let playerStats = JSON.parse(localStorage.getItem('kanji_player_stats') || '{"xp": 0, "defeated": 0}');
+
+       // 手書きキャンバス用変数
+       let canvas, ctx;
+       let isDrawing = false;
+
+       // ==========================================
+       // 4. 初期化処理
+       // ==========================================
+       window.onload = () => {
+           lucide.createIcons();
+           document.getElementById('total-pool-count').textContent = QUESTION_BANK.length;
+           updateWeaknessUI();
+           updatePlayerUI();
+           initCanvas();
+       };
+
+       function updatePlayerUI() {
+           const level = Math.floor(playerStats.xp / 100) + 1;
+           const currentLevelXp = playerStats.xp % 100;
+           const titleIndex = Math.min(TITLES.length - 1, Math.floor((level - 1) / 2));
+
+           document.getElementById('player-level').textContent = level;
+           document.getElementById('player-xp').textContent = playerStats.xp;
+           document.getElementById('player-title').textContent = TITLES[titleIndex];
+           document.getElementById('total-defeated').textContent = playerStats.defeated;
+           document.getElementById('xp-next-text').textContent = `あと ${100 - currentLevelXp} XP`;
+           document.getElementById('xp-bar').style.width = `${Math.max(5, currentLevelXp)}%`;
+       }
+
+       function updateWeaknessUI() {
+           // 存在するIDのみフィルタリング
+           weaknessIds = weaknessIds.filter(id => QUESTION_BANK.some(q => q.id === id));
+           localStorage.setItem('kanji_weakness_ids', JSON.stringify(weaknessIds));
+           document.getElementById('weakness-count').textContent = weaknessIds.length;
+       }
+
+       function showToast(msg) {
+           const toast = document.getElementById('toast');
+           toast.textContent = msg;
+           toast.classList.remove('opacity-0');
+           setTimeout(() => {
+               toast.classList.add('opacity-0');
+           }, 2500);
+       }
+
+       // ==========================================
+       // 5. 画面遷移とクイズ開始ロジック
+       // ==========================================
+       function switchScreen(screenId) {
+           ['screen-home', 'screen-quiz', 'screen-result', 'screen-list'].forEach(id => {
+               document.getElementById(id).classList.add('hidden');
+           });
+           document.getElementById(screenId).classList.remove('hidden');
+
+           const homeBtn = document.getElementById('home-btn');
+           if (screenId === 'screen-home') {
+               homeBtn.classList.add('hidden');
+           } else {
+               homeBtn.classList.remove('hidden');
+           }
+           window.scrollTo({ top: 0, behavior: 'smooth' });
+       }
+
+       function goHome() {
+           updateWeaknessUI();
+           updatePlayerUI();
+           switchScreen('screen-home');
+       }
+
+       // シャッフル関数
+       function shuffle(array) {
+           const arr = [...array];
+           for (let i = arr.length - 1; i > 0; i--) {
+               const j = Math.floor(Math.random() * (i + 1));
+               [arr[i], arr[j]] = [arr[j], arr[i]];
+           }
+           return arr;
+       }
+
+       // 通常クエスト開始
+       function startQuiz(mode, count) {
+           quizMode = mode;
+           const pool = shuffle(QUESTION_BANK);
+           currentQuestions = pool.slice(0, Math.min(count, pool.length));
+           setupSession();
+       }
+
+       // 苦手復習テスト開始（書き取りモードで出題）
+       function startWeaknessQuiz() {
+           if (weaknessIds.length === 0) {
+               showToast("いま、にがした敵はいません！パーフェクト！🎉");
+               return;
+           }
+           quizMode = 'writing';
+           const weakItems = QUESTION_BANK.filter(q => weaknessIds.includes(q.id));
+           currentQuestions = shuffle(weakItems);
+           setupSession();
+       }
+
+       // 送りがな集中特訓開始
+       function startOkuriganaQuiz() {
+           quizMode = 'writing';
+           const okuriganaItems = QUESTION_BANK.filter(q => q.isOkurigana);
+           currentQuestions = shuffle(okuriganaItems);
+           setupSession();
+       }
+
+       // ヤマ張り厳選10文字特訓開始
+       // 選定理由：プリント67の赤丸（起・待・談）、プリントの注意・早おぼえ（消・終）、覚えやすく出やすい基本字（命・豆・主・皿・血）
+       const YAMAHARI_TARGETS = ["命", "豆", "主", "皿", "血", "起", "待", "談", "消", "終"];
+       function startYamahariQuiz() {
+           quizMode = 'writing';
+           const yamahariItems = QUESTION_BANK.filter(q => YAMAHARI_TARGETS.includes(q.target));
+           currentQuestions = shuffle(yamahariItems);
+           showToast("厳選10文字（全" + currentQuestions.length + "問）をスタート！");
+           setupSession();
+       }
+
+       function setupSession() {
+           currentIndex = 0;
+           score = 0;
+           combo = 0;
+           maxCombo = 0;
+           sessionXp = 0;
+           wrongInSession = [];
+           document.getElementById('q-total').textContent = currentQuestions.length;
+           document.getElementById('q-score').textContent = 0;
+           updateComboUI();
+           switchScreen('screen-quiz');
+           renderQuestion();
+       }
+
+       function updateComboUI() {
+           const badge = document.getElementById('combo-badge');
+           if (combo >= 2) {
+               badge.classList.remove('hidden');
+               document.getElementById('combo-count').textContent = combo;
+           } else {
+               badge.classList.add('hidden');
+           }
+       }
+
+       function spawnMonster() {
+           const qNum = currentIndex + 1;
+           const total = currentQuestions.length;
+           let monster;
+           let tagText = `ステージ ${qNum}`;
+           let tagClass = "text-[10px] font-extrabold bg-indigo-600 px-2 py-0.5 rounded";
+
+           if (qNum === total && total >= 10) {
+               monster = FINAL_BOSS;
+               tagText = "👑 FINAL BOSS";
+               tagClass = "text-[10px] font-extrabold bg-amber-500 text-slate-950 px-2 py-0.5 rounded animate-pulse";
+           } else if (qNum % 5 === 0) {
+               monster = MID_BOSSES[(qNum / 5 - 1) % MID_BOSSES.length];
+               tagText = "🔥 BOSS出現！";
+               tagClass = "text-[10px] font-extrabold bg-rose-600 px-2 py-0.5 rounded";
+           } else {
+               monster = MONSTERS[currentIndex % MONSTERS.length];
+           }
+
+           const tagEl = document.getElementById('monster-tag');
+           tagEl.textContent = tagText;
+           tagEl.className = tagClass;
+           document.getElementById('monster-name').textContent = monster.name;
+           document.getElementById('monster-sprite').textContent = monster.emoji;
+           document.getElementById('monster-sprite').className = "text-5xl sm:text-6xl animate-float select-none";
+           document.getElementById('monster-hp-bar').style.width = "100%";
+           document.getElementById('slash-effect').classList.add('hidden');
+           document.getElementById('battle-log').textContent = `${monster.name} があらわれた！漢字でこうげきだ！`;
+       }
+
+       function triggerMonsterHit(isCorrect, q) {
+           const sprite = document.getElementById('monster-sprite');
+           const slash = document.getElementById('slash-effect');
+           const hpBar = document.getElementById('monster-hp-bar');
+           const log = document.getElementById('battle-log');
+
+           if (isCorrect) {
+               const isBoss = ((currentIndex + 1) % 5 === 0) || (currentIndex + 1 === currentQuestions.length);
+               playSound(isBoss ? 'boss_kill' : 'attack');
+               hpBar.style.width = "0%";
+               sprite.classList.remove('animate-float');
+               void sprite.offsetWidth; // リフロー強制
+               sprite.classList.add('animate-shake');
+               slash.textContent = combo >= 3 ? "⚡💥" : "💥";
+               slash.classList.remove('hidden');
+               slash.classList.add('animate-slash');
+               log.textContent = `会心の一撃！ ${document.getElementById('monster-name').textContent} をたおした！`;
+           } else {
+               playSound('miss');
+               log.textContent = `こうげき失敗…！「${q.kanji}（${q.reading}）」をおぼえて次へ進もう！`;
+           }
+       }
+
+       // ==========================================
+       // 6. 問題レンダリング
+       // ==========================================
+       function renderQuestion() {
+           isAnswered = false;
+           const q = currentQuestions[currentIndex];
+           const total = currentQuestions.length;
+
+           // モンスター出現
+           spawnMonster();
+
+           // 進捗更新
+           document.getElementById('q-current').textContent = currentIndex + 1;
+           const pct = ((currentIndex) / total) * 100;
+           document.getElementById('progress-bar').style.width = `${Math.max(2, pct)}%`;
+
+           // この問題のタイプを決定
+           if (quizMode === 'mix') {
+               currentItemType = (currentIndex % 2 === 0) ? 'reading' : 'writing';
+           } else {
+               currentItemType = quizMode;
+           }
+
+           // UIのリセット
+           document.getElementById('feedback-box').classList.add('hidden');
+           const areaReading = document.getElementById('area-reading');
+           const areaWriting = document.getElementById('area-writing');
+           const sentenceEl = document.getElementById('q-sentence');
+           const badgeEl = document.getElementById('quiz-mode-badge');
+           const instEl = document.getElementById('q-instruction');
+
+           if (currentItemType === 'reading') {
+               badgeEl.textContent = "⚡ 読み方バトル";
+               badgeEl.className = "bg-sky-500 text-white px-3 py-1 rounded-full";
+               instEl.textContent = "せんの引いてある漢字の「読みがな」をえらんでこうげき！";
+
+               areaReading.classList.remove('hidden');
+               areaWriting.classList.add('hidden');
+
+               // 【】を強調表示
+               const formattedSentence = q.sentence.replace(
+                   /【(.*?)】/,
+                   '<span class="text-indigo-600 border-b-4 border-indigo-400 px-1 mx-0.5 kanji-font text-3xl sm:text-4xl">$1</span>'
+               );
+               sentenceEl.innerHTML = formattedSentence;
+
+               renderChoices(q);
+           } else {
+               if (q.isOkurigana) {
+                   badgeEl.textContent = "🔮 送りがな注意！";
+                   badgeEl.className = "bg-purple-600 text-white px-3 py-1 rounded-full";
+                   instEl.textContent = "黄色い枠の漢字と「送りがな」をまちがえずに書いてこうげき！";
+               } else {
+                   badgeEl.textContent = "⚔️ 書き取りバトル";
+                   badgeEl.className = "bg-emerald-600 text-white px-3 py-1 rounded-full";
+                   instEl.textContent = "赤字の読みがなにあう「黄色い枠の漢字（1文字）」を書いてこうげき！";
+               }
+
+               areaReading.classList.add('hidden');
+               areaWriting.classList.remove('hidden');
+               document.getElementById('writing-check-btn-area').classList.remove('hidden');
+               document.getElementById('writing-answer-area').classList.add('hidden');
+
+               // 【】の中のテキストを取得して空欄ボックス化
+               const match = q.sentence.match(/【(.*?)】/);
+               const answerPart = match ? match[1] : q.kanji;
+               const boxWidthClass = q.isOkurigana ? "px-6" : "px-4";
+               const placeholderText = q.isOkurigana ? "漢字＋送りがな" : "漢字1文字";
+               const formattedSentence = q.sentence.replace(
+                   /【(.*?)】/,
+                   `<span class="inline-flex flex-col items-center align-bottom mx-1">
+                       <span class="text-base sm:text-lg text-rose-600 font-extrabold tracking-widest mb-1">${q.reading}</span>
+                       <span class="inline-block border-2 border-dashed border-amber-500 bg-amber-50 text-amber-800 rounded-xl ${boxWidthClass} py-1 text-base sm:text-lg font-bold">${placeholderText}</span>
+                   </span>`
+               );
+               sentenceEl.innerHTML = formattedSentence;
+
+               // キャンバス初期化・クリア
+               resizeCanvas();
+               clearCanvas();
+           }
+       }
+
+       // ==========================================
+       // 7. 読み問題（4択生成と判定）
+       // ==========================================
+       function generateDistractors(targetQ) {
+           const distractors = new Set();
+           const correct = targetQ.reading;
+
+           // 1. 同じ単元や似た長さの読みをプールから探す
+           const pool = shuffle(QUESTION_BANK.filter(item => item.reading !== correct));
+           for (const item of pool) {
+               if (Math.abs(item.reading.length - correct.length) <= 1) {
+                   distractors.add(item.reading);
+               }
+               if (distractors.size >= 3) break;
+           }
+
+           // 足りなければランダム補充
+           for (const item of pool) {
+               distractors.add(item.reading);
+               if (distractors.size >= 3) break;
+           }
+
+           return shuffle([correct, ...Array.from(distractors).slice(0, 3)]);
+       }
+
+       function renderChoices(q) {
+           const container = document.getElementById('area-reading');
+           container.innerHTML = '';
+           const choices = generateDistractors(q);
+
+           choices.forEach(choiceText => {
+               const btn = document.createElement('button');
+               btn.className = "btn-push bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 rounded-2xl p-4 text-xl sm:text-2xl font-extrabold text-slate-800 transition shadow-sm";
+               btn.textContent = choiceText;
+               btn.onclick = () => handleReadingAnswer(choiceText, btn, q);
+               container.appendChild(btn);
+           });
+       }
+
+       function handleReadingAnswer(selected, btnElement, q) {
+           if (isAnswered) return;
+           isAnswered = true;
+
+           const isCorrect = (selected === q.reading);
+           const allBtns = document.getElementById('area-reading').querySelectorAll('button');
+
+           allBtns.forEach(b => {
+               b.disabled = true;
+               if (b.textContent === q.reading) {
+                   b.classList.remove('bg-slate-50', 'border-slate-200');
+                   b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+               } else if (b === btnElement && !isCorrect) {
+                   b.classList.remove('bg-slate-50', 'border-slate-200');
+                   b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+               }
+           });
+
+           triggerMonsterHit(isCorrect, q);
+           updateResultTracking(isCorrect, q);
+           showFeedback(isCorrect, q);
+       }
+
+       function showFeedback(isCorrect, q) {
+           const box = document.getElementById('feedback-box');
+           const icon = document.getElementById('feedback-icon');
+           const title = document.getElementById('feedback-title');
+           const detail = document.getElementById('feedback-detail');
+
+           box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+           if (isCorrect) {
+               box.classList.add('bg-emerald-50', 'border-emerald-300');
+               icon.className = "p-2 rounded-full bg-emerald-500 text-white";
+               icon.innerHTML = '<i data-lucide="swords" class="w-6 h-6"></i>';
+               title.className = "font-extrabold text-lg text-emerald-800";
+               title.textContent = combo >= 3 ? `🔥 ${combo}コンボ！会心の一撃！` : "💥 撃破！せいかい！";
+               detail.className = "text-sm font-bold text-emerald-700";
+               detail.textContent = `【${q.kanji}】＝ ${q.reading}`;
+           } else {
+               box.classList.add('bg-rose-50', 'border-rose-300');
+               icon.className = "p-2 rounded-full bg-rose-500 text-white";
+               icon.innerHTML = '<i data-lucide="shield-alert" class="w-6 h-6"></i>';
+               title.className = "font-extrabold text-lg text-rose-800";
+               title.textContent = "💦 ガードされた！おしい！";
+               detail.className = "text-sm font-bold text-rose-700";
+               detail.textContent = `正しい読みは「${q.reading}」（${q.hint}）`;
+           }
+
+           lucide.createIcons();
+       }
+
+       // ==========================================
+       // 8. 書き取り問題（キャンバス描画と自己採点）
+       // ==========================================
+       // 7. 書き取り問題（キャンバス描画と自己採点）
+       // ==========================================
+       function initCanvas() {
+           canvas = document.getElementById('handwriting-canvas');
+           ctx = canvas.getContext('2d');
+
+           const startPos = (e) => {
+               isDrawing = true;
+               draw(e);
+           };
+           const endPos = () => {
+               isDrawing = false;
+               ctx.beginPath();
+           };
+           const draw = (e) => {
+               if (!isDrawing) return;
+               e.preventDefault();
+
+               const rect = canvas.getBoundingClientRect();
+               const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+               const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+               const x = clientX - rect.left;
+               const y = clientY - rect.top;
+
+               ctx.lineWidth = 6;
+               ctx.lineCap = 'round';
+               ctx.strokeStyle = '#1e293b';
+
+               ctx.lineTo(x, y);
+               ctx.stroke();
+               ctx.beginPath();
+               ctx.moveTo(x, y);
+           };
+
+           canvas.addEventListener('mousedown', startPos);
+           canvas.addEventListener('mouseup', endPos);
+           canvas.addEventListener('mouseout', endPos);
+           canvas.addEventListener('mousemove', draw);
+
+           canvas.addEventListener('touchstart', startPos, { passive: false });
+           canvas.addEventListener('touchend', endPos);
+           canvas.addEventListener('touchmove', draw, { passive: false });
+       }
+
+       function resizeCanvas() {
+           const size = window.innerWidth < 640 ? 256 : 288;
+           canvas.width = size;
+           canvas.height = size;
+       }
+
+       function clearCanvas() {
+           if (!ctx) return;
+           ctx.clearRect(0, 0, canvas.width, canvas.height);
+           ctx.beginPath();
+       }
+
+       function revealWritingAnswer() {
+           const q = currentQuestions[currentIndex];
+           const match = q.sentence.match(/【(.*?)】/);
+           const answerPart = match ? match[1] : q.kanji;
+
+           document.getElementById('writing-check-btn-area').classList.add('hidden');
+           document.getElementById('writing-answer-area').classList.remove('hidden');
+
+           const labelEl = document.getElementById('writing-answer-label');
+           const kanjiEl = document.getElementById('writing-correct-kanji');
+
+           if (q.isOkurigana) {
+               labelEl.textContent = "正解（★送りがなが合っているか必ずチェック！）";
+               // 漢字部分とひらがな（送りがな）部分を色分けして分かりやすく表示
+               const highlighted = answerPart.replace(/([ぁ-んァ-ン]+)/g, '<span class="text-purple-600 underline decoration-wavy decoration-2">$1</span>');
+               kanjiEl.innerHTML = highlighted;
+           } else {
+               labelEl.textContent = "正解の漢字（画数・とめ・はね・はらいをチェック！）";
+               kanjiEl.textContent = answerPart;
+           }
+
+           document.getElementById('writing-hint').textContent = `ポイント：${q.hint}`;
+           lucide.createIcons();
+       }
+
+       function recordWritingResult(isCorrect) {
+           if (isAnswered) return;
+           isAnswered = true;
+           const q = currentQuestions[currentIndex];
+           triggerMonsterHit(isCorrect, q);
+           updateResultTracking(isCorrect, q);
+
+           // モンスター撃破アニメーションを見せてから次の問題へ
+           setTimeout(() => {
+               nextQuestion();
+           }, isCorrect ? 550 : 250);
+       }
+
+       // ==========================================
+       // 9. スコア・苦手記録と進行制御
+       // ==========================================
+       function updateResultTracking(isCorrect, q) {
+           if (isCorrect) {
+               score++;
+               combo++;
+               if (combo > maxCombo) maxCombo = combo;
+               const bonus = Math.min(10, combo * 2);
+               sessionXp += (10 + bonus);
+               playerStats.xp += (10 + bonus);
+               playerStats.defeated += 1;
+
+               document.getElementById('q-score').textContent = score;
+               // 苦手リストに入っていたら解除
+               weaknessIds = weaknessIds.filter(id => id !== q.id);
+           } else {
+               combo = 0;
+               wrongInSession.push(q);
+               // 苦手リストに追加
+               if (!weaknessIds.includes(q.id)) {
+                   weaknessIds.push(q.id);
+               }
+           }
+           updateComboUI();
+           localStorage.setItem('kanji_weakness_ids', JSON.stringify(weaknessIds));
+           localStorage.setItem('kanji_player_stats', JSON.stringify(playerStats));
+       }
+
+       function nextQuestion() {
+           currentIndex++;
+           if (currentIndex < currentQuestions.length) {
+               renderQuestion();
+           } else {
+               showResultScreen();
+           }
+       }
+
+       function showResultScreen() {
+           document.getElementById('progress-bar').style.width = '100%';
+           playSound('clear');
+           switchScreen('screen-result');
+
+           const total = currentQuestions.length;
+           const pct = Math.round((score / total) * 100);
+
+           document.getElementById('result-score').textContent = score;
+           document.getElementById('result-total').textContent = total;
+           document.getElementById('result-percentage').textContent = `正答率 ${pct}%`;
+           document.getElementById('result-max-combo').textContent = maxCombo;
+           document.getElementById('result-xp').textContent = sessionXp;
+
+           const msgEl = document.getElementById('result-message');
+           if (pct === 100) {
+               msgEl.textContent = "完全制覇！！大魔王をたおしたぞ！👑🎉";
+           } else if (pct >= 80) {
+               msgEl.textContent = "大勝利！勇者レベルの強さだ！✨";
+           } else if (pct >= 60) {
+               msgEl.textContent = "クエストクリア！にがした敵にリベンジしよう！⚔️";
+           } else {
+               msgEl.textContent = "修行あるのみ！漢字ずかんを見て再挑戦だ！🔥";
+           }
+
+           // まちがえた問題リストの表示
+           const wrongSection = document.getElementById('result-wrong-section');
+           const wrongList = document.getElementById('result-wrong-list');
+           const retryBtn = document.getElementById('btn-retry-wrong');
+
+           if (wrongInSession.length > 0) {
+               wrongSection.classList.remove('hidden');
+               retryBtn.classList.remove('hidden');
+               wrongList.innerHTML = '';
+
+               wrongInSession.forEach(q => {
+                   const div = document.createElement('div');
+                   div.className = "py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+                   div.innerHTML = `
+                       <div>
+                           <span class="kanji-font text-2xl font-bold text-slate-900 mr-2">${q.kanji}</span>
+                           <span class="text-sm font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded">${q.reading}</span>
+                           <div class="text-sm text-slate-600 mt-1">${q.sentence.replace(/【|】/g, '')}</div>
+                       </div>
+                       <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
+                           ${q.hint}
+                       </div>
+                   `;
+                   wrongList.appendChild(div);
+               });
+           } else {
+               wrongSection.classList.add('hidden');
+               retryBtn.classList.add('hidden');
+           }
+           lucide.createIcons();
+       }
+
+       // ==========================================
+       // 9. 出題範囲一覧表示
+       // ==========================================
+       function showKanjiList() {
+           const container = document.getElementById('kanji-list-container');
+           container.innerHTML = '';
+
+           QUESTION_BANK.forEach(q => {
+               const match = q.sentence.match(/【(.*?)】/);
+               const answerPart = match ? match[1] : q.kanji;
+               const card = document.createElement('div');
+               card.className = "bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-start gap-3";
+               const badge = q.isOkurigana
+                   ? `<span class="ml-2 bg-purple-100 text-purple-700 text-[10px] px-2 py-0.5 rounded-full">送りがな注意</span>`
+                   : '';
+               card.innerHTML = `
+                   <div class="bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-center min-w-[5.5rem]">
+                       <div class="text-xs font-bold text-amber-700">${q.reading}</div>
+                       <div class="kanji-font text-2xl font-bold text-slate-900">${answerPart}</div>
+                   </div>
+                   <div class="flex-1">
+                       <div class="text-xs text-slate-400 font-bold mb-0.5 flex items-center">
+                           <span>プリント ${q.unit}（新出：${q.target}）</span>${badge}
+                       </div>
+                       <div class="text-sm font-bold text-slate-700">${q.sentence.replace(/【(.*?)】/g, '<span class="text-amber-700 underline font-extrabold">$1</span>')}</div>
+                       <div class="text-xs text-amber-700 mt-1">💡 ${q.hint}</div>
+                   </div>
+               `;
+               container.appendChild(card);
+           });
+
+           switchScreen('screen-list');
+       }
+   </script>
+</body>
+</html>
